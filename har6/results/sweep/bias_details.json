@@ -1,0 +1,442 @@
+{
+  "dws_cnn": {
+    "bias": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "bias_classes": [
+      3,
+      4
+    ],
+    "before_static_macro_f1": 0.9243119903172683,
+    "after_static_macro_f1": 0.9243119903172683,
+    "before_accuracy": 0.9708078750848609,
+    "after_accuracy": 0.9708078750848609,
+    "before_sitting_f1": 0.9227722772277228,
+    "after_sitting_f1": 0.9227722772277228,
+    "before_standing_f1": 0.9258517034068137,
+    "after_standing_f1": 0.9258517034068137,
+    "cross_validation": {
+      "accepted": false,
+      "bias": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "classes": [
+        3,
+        4
+      ],
+      "rule": "accept only if mean leave-one-subject-out gain >= 0.002 and worst held-out subject >= -0.002",
+      "mean_holdout_gain": -0.020638141204359944,
+      "worst_holdout_gain": -0.04922982494733241,
+      "folds": [
+        {
+          "subject": 1,
+          "train_subjects": [
+            3,
+            25,
+            27
+          ],
+          "bias": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "holdout_gain": 0.0
+        },
+        {
+          "subject": 3,
+          "train_subjects": [
+            1,
+            25,
+            27
+          ],
+          "bias": [
+            0.0,
+            0.0,
+            0.0,
+            -0.399999737739563,
+            0.0,
+            0.0
+          ],
+          "holdout_gain": -0.04922982494733241
+        },
+        {
+          "subject": 25,
+          "train_subjects": [
+            1,
+            3,
+            27
+          ],
+          "bias": [
+            0.0,
+            0.0,
+            0.0,
+            1.1000006198883057,
+            0.0,
+            0.0
+          ],
+          "holdout_gain": -0.033322739870107365
+        },
+        {
+          "subject": 27,
+          "train_subjects": [
+            1,
+            3,
+            25
+          ],
+          "bias": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "holdout_gain": 0.0
+        }
+      ]
+    }
+  },
+  "res_se_cnn": {
+    "bias": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "bias_classes": [
+      3,
+      4
+    ],
+    "before_static_macro_f1": 0.9232326043737575,
+    "after_static_macro_f1": 0.9232326043737575,
+    "before_accuracy": 0.9619823489477257,
+    "after_accuracy": 0.9619823489477257,
+    "before_sitting_f1": 0.9224652087475149,
+    "after_sitting_f1": 0.9224652087475149,
+    "before_standing_f1": 0.924,
+    "after_standing_f1": 0.924,
+    "cross_validation": {
+      "accepted": false,
+      "bias": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "classes": [
+        3,
+        4
+      ],
+      "rule": "accept only if mean leave-one-subject-out gain >= 0.002 and worst held-out subject >= -0.002",
+      "mean_holdout_gain": 0.0,
+      "worst_holdout_gain": 0.0,
+      "folds": [
+        {
+          "subject": 1,
+          "train_subjects": [
+            3,
+            25,
+            27
+          ],
+          "bias": [
+            0.0,
+            0.0,
+            0.0,
+            0.5000004768371582,
+            0.0,
+            0.0
+          ],
+          "holdout_gain": 0.0
+        },
+        {
+          "subject": 3,
+          "train_subjects": [
+            1,
+            25,
+            27
+          ],
+          "bias": [
+            0.0,
+            0.0,
+            0.0,
+            0.5000004768371582,
+            0.0,
+            0.0
+          ],
+          "holdout_gain": 0.0
+        },
+        {
+          "subject": 25,
+          "train_subjects": [
+            1,
+            3,
+            27
+          ],
+          "bias": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "holdout_gain": 0.0
+        },
+        {
+          "subject": 27,
+          "train_subjects": [
+            1,
+            3,
+            25
+          ],
+          "bias": [
+            0.0,
+            0.0,
+            0.0,
+            0.5000004768371582,
+            0.0,
+            0.0
+          ],
+          "holdout_gain": 0.0
+        }
+      ]
+    }
+  },
+  "cnn_gru": {
+    "bias": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "bias_classes": [
+      3,
+      4
+    ],
+    "before_static_macro_f1": 0.9174158593867577,
+    "after_static_macro_f1": 0.9174158593867577,
+    "before_accuracy": 0.9327902240325866,
+    "after_accuracy": 0.9327902240325866,
+    "before_sitting_f1": 0.9178356713426854,
+    "after_sitting_f1": 0.9178356713426854,
+    "before_standing_f1": 0.9169960474308301,
+    "after_standing_f1": 0.9169960474308301,
+    "cross_validation": {
+      "accepted": false,
+      "bias": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "classes": [
+        3,
+        4
+      ],
+      "rule": "accept only if mean leave-one-subject-out gain >= 0.002 and worst held-out subject >= -0.002",
+      "mean_holdout_gain": -0.005764686269295272,
+      "worst_holdout_gain": -0.015810428916781305,
+      "folds": [
+        {
+          "subject": 1,
+          "train_subjects": [
+            3,
+            25,
+            27
+          ],
+          "bias": [
+            0.0,
+            0.0,
+            0.0,
+            1.0000004768371582,
+            -0.2999997138977051,
+            0.0
+          ],
+          "holdout_gain": 0.0
+        },
+        {
+          "subject": 3,
+          "train_subjects": [
+            1,
+            25,
+            27
+          ],
+          "bias": [
+            0.0,
+            0.0,
+            0.0,
+            -1.2999999523162842,
+            -0.7999998331069946,
+            0.0
+          ],
+          "holdout_gain": -0.015810428916781305
+        },
+        {
+          "subject": 25,
+          "train_subjects": [
+            1,
+            3,
+            27
+          ],
+          "bias": [
+            0.0,
+            0.0,
+            0.0,
+            1.2000007629394531,
+            0.0,
+            0.0
+          ],
+          "holdout_gain": 0.0
+        },
+        {
+          "subject": 27,
+          "train_subjects": [
+            1,
+            3,
+            25
+          ],
+          "bias": [
+            0.0,
+            0.0,
+            0.0,
+            1.1000006198883057,
+            -0.4999997615814209,
+            0.0
+          ],
+          "holdout_gain": -0.0072483161603997814
+        }
+      ]
+    }
+  },
+  "dilated_tcn": {
+    "bias": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "bias_classes": [
+      3,
+      4
+    ],
+    "before_static_macro_f1": 0.914339570229568,
+    "after_static_macro_f1": 0.914339570229568,
+    "before_accuracy": 0.956551255940258,
+    "after_accuracy": 0.956551255940258,
+    "before_sitting_f1": 0.9138276553106213,
+    "after_sitting_f1": 0.9138276553106213,
+    "before_standing_f1": 0.9148514851485149,
+    "after_standing_f1": 0.9148514851485149,
+    "cross_validation": {
+      "accepted": false,
+      "bias": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "classes": [
+        3,
+        4
+      ],
+      "rule": "accept only if mean leave-one-subject-out gain >= 0.002 and worst held-out subject >= -0.002",
+      "mean_holdout_gain": 0.005625085307772559,
+      "worst_holdout_gain": -0.019481167555842394,
+      "folds": [
+        {
+          "subject": 1,
+          "train_subjects": [
+            3,
+            25,
+            27
+          ],
+          "bias": [
+            0.0,
+            0.0,
+            0.0,
+            0.8000006675720215,
+            -0.5999997854232788,
+            0.0
+          ],
+          "holdout_gain": 0.0
+        },
+        {
+          "subject": 3,
+          "train_subjects": [
+            1,
+            25,
+            27
+          ],
+          "bias": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -1.399999976158142,
+            0.0
+          ],
+          "holdout_gain": 0.04922982494733241
+        },
+        {
+          "subject": 25,
+          "train_subjects": [
+            1,
+            3,
+            27
+          ],
+          "bias": [
+            0.0,
+            0.0,
+            0.0,
+            1.3000006675720215,
+            0.0,
+            0.0
+          ],
+          "holdout_gain": -0.019481167555842394
+        },
+        {
+          "subject": 27,
+          "train_subjects": [
+            1,
+            3,
+            25
+          ],
+          "bias": [
+            0.0,
+            0.0,
+            0.0,
+            0.8000006675720215,
+            -0.6999998092651367,
+            0.0
+          ],
+          "holdout_gain": -0.0072483161603997814
+        }
+      ]
+    }
+  }
+}

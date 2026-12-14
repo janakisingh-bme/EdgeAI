@@ -1,0 +1,186 @@
+{
+  "model": "cnn_gru",
+  "variant": "baseline",
+  "seed": 45,
+  "precision": "float32",
+  "class_weight": 1.0,
+  "bias": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "train_seconds": 20.13273525238037,
+  "test_metrics": {
+    "accuracy": 0.9280624363759755,
+    "macro_f1": 0.9266283722947944,
+    "static_macro_f1": 0.8844519742270756,
+    "per_class_precision": [
+      0.9752066115702479,
+      0.9263157894736842,
+      0.8873563218390804,
+      0.9288990825688074,
+      0.8623693379790941,
+      0.988950276243094
+    ],
+    "per_class_recall": [
+      0.9516129032258065,
+      0.9341825902335457,
+      0.919047619047619,
+      0.824847250509165,
+      0.9304511278195489,
+      1.0
+    ],
+    "per_class_f1": [
+      0.963265306122449,
+      0.9302325581395349,
+      0.9029239766081871,
+      0.8737864077669902,
+      0.895117540687161,
+      0.9944444444444445
+    ],
+    "per_class_support": [
+      496,
+      471,
+      420,
+      491,
+      532,
+      537
+    ],
+    "sitting_precision": 0.9288990825688074,
+    "sitting_recall": 0.824847250509165,
+    "sitting_f1": 0.8737864077669902,
+    "standing_precision": 0.8623693379790941,
+    "standing_recall": 0.9304511278195489,
+    "standing_f1": 0.895117540687161,
+    "sitting_to_standing": 79,
+    "standing_to_sitting": 31,
+    "confusion_matrix": [
+      [
+        472,
+        6,
+        18,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        440,
+        31,
+        0,
+        0,
+        0
+      ],
+      [
+        11,
+        23,
+        386,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        405,
+        79,
+        6
+      ],
+      [
+        1,
+        5,
+        0,
+        31,
+        495,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        537
+      ]
+    ]
+  },
+  "host_latency_ms": {
+    "runs": 100,
+    "mean_ms": 0.010822999465744942,
+    "median_ms": 0.009700001101009548,
+    "p95_ms": 0.012399993283906952,
+    "min_ms": 0.0092999980552122,
+    "max_ms": 0.05649999366141856
+  },
+  "manifest": {
+    "model": "cnn_gru",
+    "variant": "baseline",
+    "seed": 45,
+    "precision": "float32",
+    "size_bytes": 118408,
+    "params": 24454,
+    "macs": 201088,
+    "activation_bytes": 81480.0,
+    "constant_bytes": 97532.0,
+    "arena_estimate_bytes": 93724,
+    "ops": [
+      "ADD",
+      "CONV_2D",
+      "EXPAND_DIMS",
+      "FILL",
+      "FULLY_CONNECTED",
+      "LOGISTIC",
+      "MAX_POOL_2D",
+      "MUL",
+      "PACK",
+      "RESHAPE",
+      "SHAPE",
+      "SOFTMAX",
+      "SPLIT",
+      "STRIDED_SLICE",
+      "SUB",
+      "TANH",
+      "TRANSPOSE",
+      "UNPACK"
+    ],
+    "conv_dilations": [
+      [
+        1,
+        1
+      ]
+    ],
+    "inputs": [
+      {
+        "name": "serving_default_signal:0",
+        "shape": [
+          1,
+          128,
+          6
+        ],
+        "dtype": "float32",
+        "quantization": [
+          0.0,
+          0
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "name": "StatefulPartitionedCall_1:0",
+        "shape": [
+          1,
+          6
+        ],
+        "dtype": "float32",
+        "quantization": [
+          0.0,
+          0
+        ]
+      }
+    ]
+  }
+}

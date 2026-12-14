@@ -1,0 +1,65 @@
+{
+  "model": "dws_cnn",
+  "variant": "baseline",
+  "seed": 44,
+  "precision": "float32",
+  "size_bytes": 57180,
+  "params": 11908,
+  "macs": 311424,
+  "activation_bytes": 190000.0,
+  "constant_bytes": 46172.0,
+  "arena_estimate_bytes": 213096,
+  "ops": [
+    "CONV_2D",
+    "DEPTHWISE_CONV_2D",
+    "EXPAND_DIMS",
+    "FULLY_CONNECTED",
+    "MAX_POOL_2D",
+    "MEAN",
+    "RESHAPE",
+    "SOFTMAX"
+  ],
+  "conv_dilations": [
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      1
+    ]
+  ],
+  "inputs": [
+    {
+      "name": "serving_default_signal:0",
+      "shape": [
+        1,
+        128,
+        6
+      ],
+      "dtype": "float32",
+      "quantization": [
+        0.0,
+        0
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "name": "StatefulPartitionedCall_1:0",
+      "shape": [
+        1,
+        6
+      ],
+      "dtype": "float32",
+      "quantization": [
+        0.0,
+        0
+      ]
+    }
+  ]
+}

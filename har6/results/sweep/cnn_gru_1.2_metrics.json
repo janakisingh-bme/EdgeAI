@@ -1,0 +1,12 @@
+{
+  "model": "cnn_gru",
+  "weight": 1.2,
+  "accuracy": 0.9327902240325866,
+  "macro_f1": 0.9296408729111624,
+  "static_macro_f1": 0.9174158593867577,
+  "sitting_f1": 0.9178356713426854,
+  "standing_f1": 0.9169960474308301,
+  "sitting_recall": 0.9786324786324786,
+  "standing_recall": 0.8656716417910447,
+  "train_seconds": 17.902079105377197
+}

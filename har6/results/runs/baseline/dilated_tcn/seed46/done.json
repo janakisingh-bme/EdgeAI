@@ -1,0 +1,18 @@
+{
+  "completed_at": "2026-12-14T15:38:33+00:00",
+  "variant": "baseline",
+  "model": "dilated_tcn",
+  "seed": 46,
+  "class_weight": 1.0,
+  "epochs": 30,
+  "train_seconds": 132.07984256744385,
+  "bias": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "params": 25222
+}

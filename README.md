@@ -6,6 +6,14 @@ Each architecture has float32 and fully integer-quantized int8 TensorFlow Lite
 exports, with particular attention to distinguishing **SITTING** from
 **STANDING** and model size for TinyML deployment.
 
+A separate, self-contained six-channel benchmark lives in **[`har6/`](har6/README.md)**.
+It compares four architectures (depthwise-separable CNN, Res-SE-CNN, CNN-GRU and
+a dilated TCN) over five seeds with verified int8 exports, and reports a
+negative result: the best SITTING/STANDING macro F1 comes from the plain
+CNN-GRU baseline (0.880 ± 0.014, 93.6% accuracy, 92 KiB int8), and none of the
+three candidate improvements tested there survives subject-disjoint evaluation.
+The headline table is in [`har6/results/SUMMARY.md`](har6/results/SUMMARY.md).
+
 ## Dataset and input
 
 The training script expects the extracted UCI-HAR dataset at

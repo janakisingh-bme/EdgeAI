@@ -1,0 +1,18 @@
+{
+  "completed_at": "2026-12-14T15:27:19+00:00",
+  "variant": "baseline",
+  "model": "cnn_gru",
+  "seed": 46,
+  "class_weight": 1.0,
+  "epochs": 30,
+  "train_seconds": 21.4125554561615,
+  "bias": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "params": 24454
+}

@@ -1,0 +1,8 @@
+{
+  "started_at": "2026-12-14T16:10:28+00:00",
+  "variant": "improved",
+  "model": "cnn_gru",
+  "seed": 45,
+  "class_weight": 1.0,
+  "epochs": 30
+}

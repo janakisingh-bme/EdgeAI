@@ -1,0 +1,8 @@
+{
+  "started_at": "2026-12-14T16:11:10+00:00",
+  "variant": "improved",
+  "model": "dilated_tcn",
+  "seed": 42,
+  "class_weight": 1.0,
+  "epochs": 30
+}

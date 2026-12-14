@@ -1,0 +1,121 @@
+{
+  "model": "dilated_tcn",
+  "variant": "improved",
+  "seed": 43,
+  "precision": "float32",
+  "size_bytes": 132116,
+  "params": 25990,
+  "macs": 2865280,
+  "activation_bytes": 555536.0,
+  "constant_bytes": 99876.0,
+  "arena_estimate_bytes": 615185,
+  "ops": [
+    "ADD",
+    "CONCATENATION",
+    "CONV_2D",
+    "EXPAND_DIMS",
+    "FULLY_CONNECTED",
+    "MEAN",
+    "RESHAPE",
+    "SOFTMAX"
+  ],
+  "conv_dilations": [
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      8
+    ],
+    [
+      1,
+      8
+    ],
+    [
+      1,
+      16
+    ],
+    [
+      1,
+      16
+    ],
+    [
+      1,
+      1
+    ]
+  ],
+  "inputs": [
+    {
+      "name": "serving_default_stats:0",
+      "shape": [
+        1,
+        12
+      ],
+      "dtype": "float32",
+      "quantization": [
+        0.0,
+        0
+      ]
+    },
+    {
+      "name": "serving_default_signal:0",
+      "shape": [
+        1,
+        128,
+        6
+      ],
+      "dtype": "float32",
+      "quantization": [
+        0.0,
+        0
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "name": "StatefulPartitionedCall_1:0",
+      "shape": [
+        1,
+        6
+      ],
+      "dtype": "float32",
+      "quantization": [
+        0.0,
+        0
+      ]
+    }
+  ]
+}

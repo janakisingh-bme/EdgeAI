@@ -1,0 +1,8 @@
+{
+  "started_at": "2026-12-14T15:39:13+00:00",
+  "variant": "improved",
+  "model": "dws_cnn",
+  "seed": 43,
+  "class_weight": 1.0,
+  "epochs": 30
+}

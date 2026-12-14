@@ -1,0 +1,18 @@
+{
+  "completed_at": "2026-12-14T16:09:25+00:00",
+  "variant": "improved",
+  "model": "res_se_cnn",
+  "seed": 46,
+  "class_weight": 1.0,
+  "epochs": 30,
+  "train_seconds": 48.544559717178345,
+  "bias": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "params": 22430
+}

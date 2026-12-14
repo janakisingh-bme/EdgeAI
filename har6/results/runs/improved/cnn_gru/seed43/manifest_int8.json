@@ -1,0 +1,80 @@
+{
+  "model": "cnn_gru",
+  "variant": "improved",
+  "seed": 43,
+  "precision": "int8",
+  "size_bytes": 95696,
+  "params": 25222,
+  "macs": 201856,
+  "activation_bytes": 20476.0,
+  "constant_bytes": 43574.0,
+  "arena_estimate_bytes": 26619,
+  "ops": [
+    "ADD",
+    "CONCATENATION",
+    "CONV_2D",
+    "EXPAND_DIMS",
+    "FILL",
+    "FULLY_CONNECTED",
+    "LOGISTIC",
+    "MAX_POOL_2D",
+    "MUL",
+    "PACK",
+    "RESHAPE",
+    "SHAPE",
+    "SOFTMAX",
+    "SPLIT",
+    "STRIDED_SLICE",
+    "SUB",
+    "TANH",
+    "TRANSPOSE",
+    "UNPACK"
+  ],
+  "conv_dilations": [
+    [
+      1,
+      1
+    ]
+  ],
+  "inputs": [
+    {
+      "name": "signal",
+      "shape": [
+        1,
+        128,
+        6
+      ],
+      "dtype": "int8",
+      "quantization": [
+        0.0604596808552742,
+        -3
+      ]
+    },
+    {
+      "name": "stats",
+      "shape": [
+        1,
+        12
+      ],
+      "dtype": "int8",
+      "quantization": [
+        0.047574061900377274,
+        7
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Identity",
+      "shape": [
+        1,
+        6
+      ],
+      "dtype": "int8",
+      "quantization": [
+        0.00390625,
+        -128
+      ]
+    }
+  ]
+}

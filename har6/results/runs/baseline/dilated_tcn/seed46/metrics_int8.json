@@ -1,0 +1,227 @@
+{
+  "model": "dilated_tcn",
+  "variant": "baseline",
+  "seed": 46,
+  "precision": "int8",
+  "class_weight": 1.0,
+  "bias": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "train_seconds": 132.07984256744385,
+  "test_metrics": {
+    "accuracy": 0.9250084832032576,
+    "macro_f1": 0.9253946461631616,
+    "static_macro_f1": 0.8425372788737613,
+    "per_class_precision": [
+      0.9717741935483871,
+      0.963963963963964,
+      0.9230769230769231,
+      0.8371134020618557,
+      0.8547169811320755,
+      1.0
+    ],
+    "per_class_recall": [
+      0.9717741935483871,
+      0.9087048832271762,
+      1.0,
+      0.8268839103869654,
+      0.8515037593984962,
+      1.0
+    ],
+    "per_class_f1": [
+      0.9717741935483871,
+      0.9355191256830601,
+      0.96,
+      0.8319672131147541,
+      0.8531073446327684,
+      1.0
+    ],
+    "per_class_support": [
+      496,
+      471,
+      420,
+      491,
+      532,
+      537
+    ],
+    "sitting_precision": 0.8371134020618557,
+    "sitting_recall": 0.8268839103869654,
+    "sitting_f1": 0.8319672131147541,
+    "standing_precision": 0.8547169811320755,
+    "standing_recall": 0.8515037593984962,
+    "standing_f1": 0.8531073446327684,
+    "sitting_to_standing": 77,
+    "standing_to_sitting": 79,
+    "confusion_matrix": [
+      [
+        482,
+        8,
+        6,
+        0,
+        0,
+        0
+      ],
+      [
+        14,
+        428,
+        29,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        420,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        8,
+        0,
+        406,
+        77,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        79,
+        453,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        537
+      ]
+    ]
+  },
+  "host_latency_ms": {
+    "runs": 100,
+    "mean_ms": 0.030374000052688643,
+    "median_ms": 0.02989999484270811,
+    "p95_ms": 0.033705008536344394,
+    "min_ms": 0.028700000257231295,
+    "max_ms": 0.055199998314492404
+  },
+  "manifest": {
+    "model": "dilated_tcn",
+    "variant": "baseline",
+    "seed": 46,
+    "precision": "int8",
+    "size_bytes": 65936,
+    "params": 25222,
+    "macs": 2864512,
+    "activation_bytes": 138844.0,
+    "constant_bytes": 25476.0,
+    "arena_estimate_bytes": 156824,
+    "ops": [
+      "ADD",
+      "CONV_2D",
+      "EXPAND_DIMS",
+      "FULLY_CONNECTED",
+      "MEAN",
+      "RESHAPE",
+      "SOFTMAX"
+    ],
+    "conv_dilations": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        8
+      ],
+      [
+        1,
+        8
+      ],
+      [
+        1,
+        16
+      ],
+      [
+        1,
+        16
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "inputs": [
+      {
+        "name": "serving_default_signal:0",
+        "shape": [
+          1,
+          128,
+          6
+        ],
+        "dtype": "int8",
+        "quantization": [
+          0.0604596808552742,
+          -3
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "name": "StatefulPartitionedCall_1:0",
+        "shape": [
+          1,
+          6
+        ],
+        "dtype": "int8",
+        "quantization": [
+          0.00390625,
+          -128
+        ]
+      }
+    ]
+  }
+}

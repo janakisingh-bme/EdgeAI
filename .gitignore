@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Keras checkpoints are large and not part of the deliverable
+*.keras
+
+# HAR6 derived caches and throwaway gate runs
+har6/.cache/
+har6/results/smoke/
+har6/results/logs/
+har6/results/sweep/histories/
+har6/results/sweep/logits/

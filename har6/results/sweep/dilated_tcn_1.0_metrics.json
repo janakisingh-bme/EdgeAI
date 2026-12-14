@@ -1,0 +1,12 @@
+{
+  "model": "dilated_tcn",
+  "weight": 1.0,
+  "accuracy": 0.956551255940258,
+  "macro_f1": 0.9565890505627407,
+  "static_macro_f1": 0.914339570229568,
+  "sitting_f1": 0.9138276553106213,
+  "standing_f1": 0.9148514851485149,
+  "sitting_recall": 0.9743589743589743,
+  "standing_recall": 0.8619402985074627,
+  "train_seconds": 94.76885080337524
+}

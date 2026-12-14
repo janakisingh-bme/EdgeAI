@@ -1,0 +1,12 @@
+{
+  "model": "res_se_cnn",
+  "weight": 1.1,
+  "accuracy": 0.9633401221995926,
+  "macro_f1": 0.9631803957902555,
+  "static_macro_f1": 0.9232326043737575,
+  "sitting_f1": 0.9224652087475149,
+  "standing_f1": 0.924,
+  "sitting_recall": 0.9914529914529915,
+  "standing_recall": 0.8619402985074627,
+  "train_seconds": 44.72345161437988
+}

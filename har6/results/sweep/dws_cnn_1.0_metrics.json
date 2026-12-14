@@ -1,0 +1,12 @@
+{
+  "model": "dws_cnn",
+  "weight": 1.0,
+  "accuracy": 0.9708078750848609,
+  "macro_f1": 0.9709868388573654,
+  "static_macro_f1": 0.9243119903172683,
+  "sitting_f1": 0.9227722772277228,
+  "standing_f1": 0.9258517034068137,
+  "sitting_recall": 0.9957264957264957,
+  "standing_recall": 0.8619402985074627,
+  "train_seconds": 28.300251483917236
+}

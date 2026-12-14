@@ -1,0 +1,67 @@
+{
+  "model": "cnn_gru",
+  "variant": "baseline",
+  "seed": 43,
+  "precision": "int8",
+  "size_bytes": 93936,
+  "params": 24454,
+  "macs": 201088,
+  "activation_bytes": 20388.0,
+  "constant_bytes": 42806.0,
+  "arena_estimate_bytes": 26522,
+  "ops": [
+    "ADD",
+    "CONV_2D",
+    "EXPAND_DIMS",
+    "FILL",
+    "FULLY_CONNECTED",
+    "LOGISTIC",
+    "MAX_POOL_2D",
+    "MUL",
+    "PACK",
+    "RESHAPE",
+    "SHAPE",
+    "SOFTMAX",
+    "SPLIT",
+    "STRIDED_SLICE",
+    "SUB",
+    "TANH",
+    "TRANSPOSE",
+    "UNPACK"
+  ],
+  "conv_dilations": [
+    [
+      1,
+      1
+    ]
+  ],
+  "inputs": [
+    {
+      "name": "serving_default_signal:0",
+      "shape": [
+        1,
+        128,
+        6
+      ],
+      "dtype": "int8",
+      "quantization": [
+        0.0604596808552742,
+        -3
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "name": "StatefulPartitionedCall_1:0",
+      "shape": [
+        1,
+        6
+      ],
+      "dtype": "int8",
+      "quantization": [
+        0.00390625,
+        -128
+      ]
+    }
+  ]
+}
