@@ -25,7 +25,7 @@ firmware/
     idf_component.yml         esp-tflite-micro 1.4.4, esp-nn 1.5.0
   tools/
     embed_models.py           generates model_data.cc/.h at configure time
-    patch_tflm.py             relaxes the FILL check the CNN-GRU export needs
+    patch_tflm.py             relaxes FILL check + esp-nn path for dilated TCN convs
 ```
 
 The `.tflite` files and `har6/results/scalers.json` are read by
@@ -71,13 +71,18 @@ Deleting `sdkconfig` between targets makes `idf.py` re-apply the matching
   `managed_components/`.  Without it, `AllocateTensors()` fails for both
   CNN-GRU models.
 * The dilated TCN exports real dilated `CONV_2D` ops, which esp-nn does not
-  accelerate, so TFLM falls back to the reference integer kernel.  Measured on
-  the ESP32-S3 that is about **1 s per 128-sample window**, versus ~10.6 ms for
-  CNN-GRU.  That is a real deployment cost of the TCN, not a measurement
-  artifact.
-* The task watchdog is not started (`CONFIG_ESP_TASK_WDT_INIT=n`).  A 32-window
-  TCN chunk keeps the benchmark task busy for ~32 s, and watchdog logging
-  would perturb the latency being measured.
+  accelerate, so stock TFLM sends them to the scalar reference kernel (~1 s per
+  128-sample window on the ESP32-S3).  `tools/patch_tflm.py` instead decomposes
+  each dilated 1-D conv into its `dilation` interleaved phases: output sample
+  `t` only reads input positions `t - p + i*r`, all of residue `t mod r`, so the
+  conv is `r` dense unit-dilation convs on a height-`r` view.  The wrapper
+  gathers the phases into esp-nn's scratch buffer, runs one accelerated conv,
+  and scatters back.  The padding of a SAME dilated conv is exactly `r`, so the
+  split is lossless; measured device logits are byte-identical to the reference
+  path while the TCN drops from ~1005 ms to ~22 ms per window.
+* The task watchdog is not started (`CONFIG_ESP_TASK_WDT_INIT=n`).  Even the
+  slowest model is now ~22 ms per window, but the watchdog stays disabled so no
+  background logging can perturb the invocation being timed.
 
 ## Protocol
 

@@ -14,9 +14,11 @@ CNN-GRU baseline (0.880 ± 0.014, 93.6% accuracy, 92 KiB int8), and none of the
 three candidate improvements tested there survives subject-disjoint evaluation.
 The headline table is in [`har6/results/SUMMARY.md`](har6/results/SUMMARY.md).
 The same eight seed-42 int8 models were also executed on an ESP32-S3; device
-accuracy matches the host int8 reference to within 0.14 points, and the dilated
-TCN costs about 1.005 s per window versus roughly 11 ms for CNN-GRU. Those
-measured device results are in [`device_results/`](device_results/README.md).
+accuracy matches the host int8 reference to within 0.14 points. A build-time
+TFLM patch decomposes the dilated TCN's convolutions into esp-nn-accelerated
+unit-dilation phases, bringing it from ~1.005 s to ~22 ms per window without
+changing a single device logit. Those measured device results are in
+[`device_results/`](device_results/README.md).
 
 ## Dataset and input
 

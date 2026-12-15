@@ -8,8 +8,8 @@ TensorFlow Lite Micro on an ESP32-S3, with every prediction and every inference
 latency produced by the microcontroller.
 
 The host benchmark is a five-seed study. The device run is a single seed (42)
-because a full sweep would need roughly nine hours of TCN inference alone; it is
-a deployment check, not a replacement for the seed statistics.
+because running all five seeds on hardware is a deployment check, not a
+replacement for the subject-level seed statistics.
 
 ## Hardware and software
 
@@ -37,14 +37,14 @@ the same committed `.tflite` file. Latency is per single-window `Invoke()`.
 
 | model | variant | device acc | host acc | device S/St F1 | host S/St F1 | agreement | mean ms | p95 ms | arena KiB | int8 KiB | MACs |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| DWS-CNN | baseline | 0.9270 | 0.9274 | 0.8450 | 0.8445 | 0.9990 | 6.41 | 6.41 | 13.7 | 31.3 | 311k |
-| Res-SE-CNN | baseline | 0.9315 | 0.9321 | 0.8487 | 0.8513 | 0.9986 | 11.59 | 11.62 | 29.5 | 51.7 | 677k |
-| CNN-GRU | baseline | 0.9355 | 0.9369 | 0.8797 | 0.8832 | 0.9973 | 10.56 | 10.60 | 32.0 | 92.1 | 201k |
-| Dilated TCN | baseline | 0.9410 | 0.9406 | 0.8665 | 0.8655 | 0.9990 | 1004.83 | 1004.85 | 28.4 | 64.2 | 2.86M |
-| DWS-CNN | improved | 0.9318 | 0.9321 | 0.8328 | 0.8350 | 0.9969 | 6.58 | 6.59 | 13.8 | 32.4 | 312k |
-| Res-SE-CNN | improved | 0.9311 | 0.9308 | 0.8398 | 0.8389 | 0.9997 | 11.73 | 11.78 | 29.7 | 52.5 | 678k |
-| CNN-GRU | improved | 0.9444 | 0.9450 | 0.8870 | 0.8880 | 0.9993 | 10.87 | 10.90 | 32.2 | 93.1 | 202k |
-| Dilated TCN | improved | 0.9226 | 0.9226 | 0.8351 | 0.8351 | 0.9993 | 1005.07 | 1005.10 | 28.6 | 65.2 | 2.87M |
+| DWS-CNN | baseline | 0.9270 | 0.9274 | 0.8450 | 0.8445 | 0.9990 | 6.38 | 6.39 | 13.7 | 31.3 | 311k |
+| Res-SE-CNN | baseline | 0.9315 | 0.9321 | 0.8487 | 0.8513 | 0.9986 | 11.58 | 11.62 | 29.5 | 51.7 | 677k |
+| CNN-GRU | baseline | 0.9355 | 0.9369 | 0.8797 | 0.8832 | 0.9973 | 10.01 | 10.04 | 32.1 | 92.1 | 201k |
+| Dilated TCN | baseline | 0.9410 | 0.9406 | 0.8665 | 0.8655 | 0.9990 | 22.00 | 22.05 | 36.6 | 64.2 | 2.86M |
+| DWS-CNN | improved | 0.9318 | 0.9321 | 0.8328 | 0.8350 | 0.9969 | 6.51 | 6.54 | 13.8 | 32.4 | 312k |
+| Res-SE-CNN | improved | 0.9311 | 0.9308 | 0.8398 | 0.8389 | 0.9997 | 11.73 | 11.79 | 29.7 | 52.5 | 678k |
+| CNN-GRU | improved | 0.9444 | 0.9450 | 0.8870 | 0.8880 | 0.9993 | 10.34 | 10.37 | 32.2 | 93.1 | 202k |
+| Dilated TCN | improved | 0.9226 | 0.9226 | 0.8351 | 0.8351 | 0.9993 | 22.20 | 22.27 | 36.8 | 65.2 | 2.87M |
 
 S/St F1 is the macro F1 over SITTING and STANDING only. Agreement is the
 fraction of the 2,947 windows where the device and host int8 predictions match.
@@ -60,17 +60,18 @@ fraction of the 2,947 windows where the device and host int8 predictions match.
 2. **The accuracy ranking survives on-device.** CNN-GRU (improved, 0.9444) and
    the dilated TCN (baseline, 0.9410) are the two most accurate arms, and
    DWS-CNN is the least accurate, exactly as on the host.
-3. **The dilated TCN is ~95× slower than CNN-GRU.** The TCN exports real
-   dilated `CONV_2D` ops, which esp-nn does not accelerate, so TFLM falls back
-   to the reference integer kernel: **~1.005 s** per window versus **~10.6 ms**
-   for CNN-GRU. On a 240 MHz S3 that makes the TCN unsuitable for real-time
-   window-by-window inference despite its accuracy, and it is the single
-   largest deployment finding here.
+3. **The dilated TCN is now ~2.2× slower than CNN-GRU, not ~95×.** Stock TFLM
+   sends dilated `CONV_2D` to the scalar reference kernel because esp-nn has no
+   dilated variant. The firmware's `patch_tflm.py` decomposes each dilated 1-D
+   conv into its interleaved phases and routes them through the esp-nn kernel,
+   taking the TCN from **~1.005 s** to **~22 ms** per window (about 45× faster)
+   while the device logits stay **byte-identical** to the reference path. The
+   remaining ~2× is simply the TCN's 14× larger MAC count.
 4. **The statistics branch does not buy posture performance.** On this seed the
    improved CNN-GRU edges ahead (0.9444 vs 0.9355), but the five-seed host
    analysis shows that difference is seed noise (mean +0.0016 posture F1,
    p = 0.65); the branch hurts DWS-CNN and the TCN on both host and device.
-5. **Memory is not the constraint.** All eight models fit in 32 KiB of arena or
+5. **Memory is not the constraint.** All eight models fit in 38 KiB of arena or
    less and leave well over 300 KiB of internal heap free. The 3 MB app
    partition is 71% empty even with all eight flatbuffers embedded.
 
@@ -81,14 +82,14 @@ fraction of the 2,947 windows where the device and host int8 predictions match.
 * The device and host predictions agree on ≥ 99.69% of windows for every model.
 * Arena figures are `interpreter->arena_used_bytes()` after
   `AllocateTensors()`; the host requests headroom above the manifest estimate.
-* The task watchdog is intentionally not started: a 32-window TCN chunk keeps
-  the benchmark task busy for ~32 s, and watchdog logging would perturb the
-  measured latency.
+* The task watchdog is intentionally not started. Even the slowest model is now
+  ~22 ms per window, but keeping the watchdog off ensures no background logging
+  can perturb the measured invocation.
 
 ## Reproduce
 
 ```powershell
-# Full eight-model run (about 2 hours, dominated by the two TCN models)
+# Full eight-model run (about 6 minutes)
 python -m har6.device --port COM8 --board esp32s3 --chunk 32
 
 # Resume: reuse models already on disk, run only what is missing
@@ -107,11 +108,7 @@ python -m har6.device --board esp32s3 --aggregate-only
 * `esp32s3/raw/` — device logits, predictions and per-window latencies.
 * `esp32s3/plots/` — accuracy, latency, posture-F1 and per-class-recall figures.
 * `esp32s3/serial_log.txt` — controller transcript (binary payloads omitted)
-  for the final session, which measured five of the eight models including both
-  TCNs. The three remaining baselines were measured in the preceding session on
-  the same firmware; their logits, per-window latencies and metrics are in
-  `raw/` and `metrics/`, and `device_results.csv` aggregates all eight complete
-  runs.
+  for the single session that measured all eight models on the final firmware.
 
 Each row therefore comes from a full 2,947-window session for that model; the
 accelerators ran under identical firmware (240 MHz, no watchdog, console
@@ -126,4 +123,6 @@ and uses the same protocol with a smaller chunk. No ESP32 board was attached
 when these results were produced, so `device_results/esp32/` is intentionally
 absent rather than filled with estimates. Rebuild with
 `idf.py set-target esp32` and run `python -m har6.device --board esp32
---chunk 8` once the board is connected.
+--chunk 8 --arena-kib 64` once the board is connected. The classic ESP32's
+contiguous heap cannot satisfy the manifest's 200 KiB TCN request even though
+the model only uses about 37 KiB, hence the explicit smaller arena.

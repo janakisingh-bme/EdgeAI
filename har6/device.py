@@ -11,12 +11,16 @@ Usage:
     python -m har6.device --port COM8 --board esp32s3 --max-windows 256
     python -m har6.device --port COM8 --board esp32s3 --skip-existing
     python -m har6.device --board esp32s3 --aggregate-only
+    python -m har6.device --port COM6 --board esp32 --chunk 8 --arena-kib 64
 
 ``--skip-existing`` reuses any per-model metrics already on disk, which matters
-because one dilated-TCN model takes about an hour on the device.
+because a full dilated-TCN pass still takes about a minute on the device.
 ``--aggregate-only`` rebuilds the CSV, summary and plots from saved metrics
 without touching the board.  A lost USB link is retried by reopening the port
 and redoing that model, and Windows is asked to stay awake for the whole run.
+``--arena-kib`` requests a fixed tensor arena when the board's contiguous heap
+cannot satisfy the manifest-based estimate; the classic ESP32 needs it for the
+dilated TCN, which only uses ~37 KiB despite a much larger estimate.
 """
 
 from __future__ import annotations
@@ -564,6 +568,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--skip-existing", action="store_true")
     parser.add_argument("--aggregate-only", action="store_true")
     parser.add_argument("--arena-scale", type=float, default=1.25)
+    parser.add_argument(
+        "--arena-kib",
+        type=int,
+        default=None,
+        help="fixed tensor-arena request in KiB for every model (use on "
+        "boards whose heap cannot satisfy the manifest-based estimate)",
+    )
     args = parser.parse_args(argv)
     if not args.aggregate_only and not args.port:
         parser.error("--port is required unless --aggregate-only is set")
@@ -662,12 +673,15 @@ def main(argv: list[str] | None = None) -> int:
                 raise RuntimeError(f"firmware does not expose {spec.name}")
             index = device.models[spec.name]
             estimate = int(spec.manifest["arena_estimate_bytes"])
-            arena_kib = int(
-                math.ceil(
-                    (estimate * args.arena_scale + 8192) / 4096.0
+            if args.arena_kib is not None:
+                arena_kib = int(args.arena_kib)
+            else:
+                arena_kib = int(
+                    math.ceil(
+                        (estimate * args.arena_scale + 8192) / 4096.0
+                    )
+                    * 4
                 )
-                * 4
-            )
             print(
                 f"[{position}/{len(specs)}] {spec.display} "
                 f"(arena {arena_kib} KiB, chunk {args.chunk})",

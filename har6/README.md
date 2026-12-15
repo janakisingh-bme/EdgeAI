@@ -261,22 +261,24 @@ only. Measured on the official 2,947-window test set.
 
 | model | variant | device acc | host acc | device S/St F1 | host S/St F1 | agreement | mean ms | arena KiB |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| DWS-CNN | baseline | 0.9270 | 0.9274 | 0.8450 | 0.8445 | 0.9990 | 6.41 | 13.7 |
-| Res-SE-CNN | baseline | 0.9315 | 0.9321 | 0.8487 | 0.8513 | 0.9986 | 11.59 | 29.5 |
-| CNN-GRU | baseline | 0.9355 | 0.9369 | 0.8797 | 0.8832 | 0.9973 | 10.56 | 32.0 |
-| Dilated TCN | baseline | 0.9410 | 0.9406 | 0.8665 | 0.8655 | 0.9990 | 1004.83 | 28.4 |
-| DWS-CNN | improved | 0.9318 | 0.9321 | 0.8328 | 0.8350 | 0.9969 | 6.58 | 13.8 |
+| DWS-CNN | baseline | 0.9270 | 0.9274 | 0.8450 | 0.8445 | 0.9990 | 6.38 | 13.7 |
+| Res-SE-CNN | baseline | 0.9315 | 0.9321 | 0.8487 | 0.8513 | 0.9986 | 11.58 | 29.5 |
+| CNN-GRU | baseline | 0.9355 | 0.9369 | 0.8797 | 0.8832 | 0.9973 | 10.01 | 32.1 |
+| Dilated TCN | baseline | 0.9410 | 0.9406 | 0.8665 | 0.8655 | 0.9990 | 22.00 | 36.6 |
+| DWS-CNN | improved | 0.9318 | 0.9321 | 0.8328 | 0.8350 | 0.9969 | 6.51 | 13.8 |
 | Res-SE-CNN | improved | 0.9311 | 0.9308 | 0.8398 | 0.8389 | 0.9997 | 11.73 | 29.7 |
-| CNN-GRU | improved | 0.9444 | 0.9450 | 0.8870 | 0.8880 | 0.9993 | 10.87 | 32.2 |
-| Dilated TCN | improved | 0.9226 | 0.9226 | 0.8351 | 0.8351 | 0.9993 | 1005.07 | 28.6 |
+| CNN-GRU | improved | 0.9444 | 0.9450 | 0.8870 | 0.8880 | 0.9993 | 10.34 | 32.2 |
+| Dilated TCN | improved | 0.9226 | 0.9226 | 0.8351 | 0.8351 | 0.9993 | 22.20 | 36.8 |
 
 The device reproduces the host int8 predictions to within 0.14 accuracy points
 (worst agreement 0.9969, 32 mismatched windows out of 23,576 decisions). CNN-GRU
 (improved, 0.9444) is the most accurate arm; the dilated TCN baseline is close
-behind at 0.9410, but it takes about **1.005 s per window** because esp-nn does
-not accelerate dilated convolution and TFLM falls back to the reference integer
-kernel, versus **~10.9 ms** for CNN-GRU. The statistics branch still does not
-improve posture F1, so the host conclusion is unchanged on-device. The task
-watchdog is disabled in the firmware so its logging cannot perturb these latency
-measurements.
+behind at 0.9410. The TCN's dilated convolutions are not accelerated by esp-nn,
+so `tools/patch_tflm.py` rewrites each dilated 1-D conv as several unit-dilation
+phases that do map onto the esp-nn kernel. That makes the TCN **~22 ms** per
+window instead of ~1.005 s - roughly 45x faster, now about 2.2x CNN-GRU rather
+than 95x - and the device logits are byte-identical to the pre-fix reference
+kernel. The statistics branch still does not improve posture F1, so the host
+conclusion is unchanged on-device. The task watchdog is disabled in the firmware
+so its logging cannot perturb these latency measurements.
 
