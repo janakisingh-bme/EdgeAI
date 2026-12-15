@@ -1,0 +1,2 @@
+# The bench ESP32-S3 module has 16 MB flash; only the first 4 MB are used.
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y

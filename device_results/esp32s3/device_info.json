@@ -1,0 +1,8 @@
+{
+  "raw": "INFO esp32s3 idf=v6.1 models=8 heap=365696 psram=0",
+  "board": "esp32s3",
+  "idf": "v6.1",
+  "models": "8",
+  "heap": "365696",
+  "psram": "0"
+}

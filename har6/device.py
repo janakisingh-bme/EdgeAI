@@ -1,0 +1,799 @@
+"""Run the committed int8 models on an ESP32 / ESP32-S3 over UART.
+
+The firmware owns UART0 and speaks a small framed protocol.  Raw test windows
+are streamed from the host; the device applies the frozen training scaler,
+quantizes the signal and the statistics branch, invokes the model, and returns
+its six int8 logits plus the per-inference latency.  Accuracy is computed from
+those device logits, never copied from the host evaluation.
+
+Usage:
+    python -m har6.device --port COM8 --board esp32s3
+    python -m har6.device --port COM8 --board esp32s3 --max-windows 256
+    python -m har6.device --port COM8 --board esp32s3 --skip-existing
+    python -m har6.device --board esp32s3 --aggregate-only
+
+``--skip-existing`` reuses any per-model metrics already on disk, which matters
+because one dilated-TCN model takes about an hour on the device.
+``--aggregate-only`` rebuilds the CSV, summary and plots from saved metrics
+without touching the board.  A lost USB link is retried by reopening the port
+and redoing that model, and Windows is asked to stay awake for the whole run.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import sys
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Iterable
+
+import numpy as np
+import pandas as pd
+
+from . import config, data, metrics
+
+BAUD = 921600
+FNV_OFFSET = 2166136261
+FNV_PRIME = 16777619
+
+DISPLAY = {
+    "dws_cnn": "DWS-CNN",
+    "res_se_cnn": "Res-SE-CNN",
+    "cnn_gru": "CNN-GRU",
+    "dilated_tcn": "Dilated TCN",
+}
+
+COLORS = {
+    "baseline": "#4C72B0",
+    "improved": "#DD8452",
+}
+
+
+def fnv1a(payload: bytes) -> int:
+    value = FNV_OFFSET
+    for byte in payload:
+        value = ((value ^ byte) * FNV_PRIME) & 0xFFFFFFFF
+    return value
+
+
+def keep_host_awake() -> None:
+    """Stop Windows from sleeping during a multi-hour benchmark run.
+
+    A sleep/suspend invalidates the USB serial handle mid-run, which surfaces as
+    ``ClearCommError ... Access is denied`` from pyserial.  This only *requests*
+    that the system and display stay on while this process runs.
+    """
+    if sys.platform != "win32":
+        return
+    try:
+        import ctypes
+
+        es_continuous = 0x80000000
+        es_system_required = 0x00000001
+        es_display_required = 0x00000002
+        ctypes.windll.kernel32.SetThreadExecutionState(
+            es_continuous | es_system_required | es_display_required
+        )
+    except Exception:
+        pass
+
+
+def load_manifest() -> pd.DataFrame:
+    path = config.RESULTS_DIR / "model_manifest.csv"
+    frame = pd.read_csv(path)
+    return frame[(frame["precision"] == "int8") & (frame["seed"] == config.SEEDS[0])]
+
+
+@dataclass
+class ModelSpec:
+    variant: str
+    model: str
+    seed: int
+    tflite: Path
+    run_dir: Path
+    manifest: dict
+    host_metrics: dict
+    host_predictions: np.ndarray
+
+    @property
+    def name(self) -> str:
+        return f"{self.model}_{self.variant}"
+
+    @property
+    def display(self) -> str:
+        return f"{DISPLAY[self.model]} ({self.variant})"
+
+
+def collect_specs(seed: int) -> list[ModelSpec]:
+    manifest = load_manifest()
+    specs: list[ModelSpec] = []
+    for variant in ("baseline", "improved"):
+        for model in config.MODEL_NAMES:
+            run_dir = config.RUNS_DIR / variant / model / f"seed{seed}"
+            tflite = run_dir / "int8.tflite"
+            metrics_path = run_dir / "metrics_int8.json"
+            predictions_path = run_dir / "predictions_int8.npy"
+            if not (tflite.exists() and metrics_path.exists()):
+                raise FileNotFoundError(f"missing artifacts in {run_dir}")
+            row = manifest[
+                (manifest["variant"] == variant) & (manifest["model"] == model)
+            ]
+            if row.empty:
+                raise FileNotFoundError(f"no manifest row for {variant}/{model}")
+            specs.append(
+                ModelSpec(
+                    variant=variant,
+                    model=model,
+                    seed=seed,
+                    tflite=tflite,
+                    run_dir=run_dir,
+                    manifest=row.iloc[0].to_dict(),
+                    host_metrics=json.loads(metrics_path.read_text())["test_metrics"],
+                    host_predictions=np.load(predictions_path).astype(np.int64),
+                )
+            )
+    return specs
+
+
+class Device:
+    def __init__(self, port: str, baud: int = BAUD, reset: bool = False):
+        import serial
+
+        self.serial = serial.Serial(
+            port, baud, timeout=2, write_timeout=180
+        )
+        self.log: list[str] = []
+        self.serial.setDTR(False)
+        self.serial.setRTS(False)
+        time.sleep(0.3)
+        if reset:
+            self.reset()
+            time.sleep(1.5)
+        # Opening the port resets the chip, so the ROM/bootloader log arrives at
+        # 115200 baud and shows up as noise at our 921600 baud.  Drop it before
+        # the handshake instead of trying to parse it as protocol lines.
+        self.serial.reset_input_buffer()
+        time.sleep(0.2)
+        self.info: dict = {}
+        self.models: dict[str, int] = {}
+        self.handshake()
+
+    def close(self) -> None:
+        try:
+            self.serial.close()
+        except Exception:
+            pass
+
+    def reset(self) -> None:
+        self.serial.setDTR(False)
+        self.serial.setRTS(True)
+        time.sleep(0.15)
+        self.serial.setRTS(False)
+        time.sleep(0.15)
+
+    def read_line(self, timeout: float = 180.0) -> str:
+        self.serial.timeout = timeout
+        raw = self.serial.readline()
+        if not raw:
+            raise TimeoutError("device did not answer")
+        text = raw.decode("utf-8", "replace").strip()
+        if text:
+            self.log.append(text)
+        return text
+
+    def expect(self, prefix: str, timeout: float = 180.0) -> str:
+        while True:
+            line = self.read_line(timeout)
+            if line.startswith(prefix):
+                return line
+            if line.startswith("ERR") or line.startswith("FAILED"):
+                raise RuntimeError(f"device error: {line}")
+            if line.startswith("READY") or line.startswith("INFO"):
+                continue
+
+    def read_exact(self, length: int) -> bytes:
+        buffer = bytearray()
+        while len(buffer) < length:
+            self.serial.timeout = 180
+            chunk = self.serial.read(length - len(buffer))
+            if not chunk:
+                raise TimeoutError(
+                    f"expected {length} bytes, got {len(buffer)}"
+                )
+            buffer.extend(chunk)
+        return bytes(buffer)
+
+    def handshake(self, attempts: int = 40) -> None:
+        for _ in range(attempts):
+            self.serial.write(b"PING\n")
+            self.serial.flush()
+            try:
+                line = self.read_line(timeout=2)
+            except TimeoutError:
+                continue
+            if line.startswith("PONG"):
+                self._read_info()
+                return
+        raise TimeoutError("no PONG from the device")
+
+    def _read_info(self) -> None:
+        self.serial.write(b"I\n")
+        self.serial.flush()
+        info_line = None
+        while True:
+            line = self.read_line(timeout=10)
+            if line.startswith("INFO"):
+                info_line = line
+            elif line.startswith("MODEL"):
+                _, index, name, size = line.split()
+                self.models[name] = int(index)
+                self.models[f"{name}:size"] = int(size)
+            elif line.startswith("ENDINFO"):
+                break
+        if info_line is None:
+            raise RuntimeError("device did not return INFO")
+        self.info = {"raw": info_line}
+        tokens = info_line.split()
+        if len(tokens) >= 2:
+            self.info["board"] = tokens[1]
+        for token in tokens[2:]:
+            key, _, value = token.partition("=")
+            self.info[key] = value
+
+    def run_model(
+        self,
+        index: int,
+        windows: np.ndarray,
+        chunk: int,
+        arena_kib: int,
+    ) -> tuple[np.ndarray, np.ndarray, dict]:
+        total = len(windows)
+        self.serial.write(
+            f"R {index} {total} {chunk} {arena_kib}\n".encode()
+        )
+        self.serial.flush()
+        self.expect("SEND")
+
+        logits = np.empty((total, 6), dtype=np.int8)
+        latency = np.empty(total, dtype=np.uint32)
+
+        for start in range(0, total, chunk):
+            count = min(chunk, total - start)
+            payload = np.ascontiguousarray(
+                windows[start : start + count], dtype=np.float32
+            ).tobytes()
+            self.serial.write(payload)
+            self.serial.flush()
+
+            checksum_line = self.expect("CHK")
+            expected = int(checksum_line.split()[1], 16)
+            actual = fnv1a(payload)
+            if expected != actual:
+                raise RuntimeError(
+                    f"checksum mismatch at window {start}: "
+                    f"device {expected:08x} host {actual:08x}"
+                )
+
+            result_line = self.expect("RES")
+            returned = int(result_line.split()[1])
+            if returned != count:
+                raise RuntimeError(
+                    f"device returned {returned} results, expected {count}"
+                )
+            chunk_logits = np.frombuffer(
+                self.read_exact(returned * 6), dtype=np.int8
+            ).reshape(returned, 6)
+            chunk_latency = np.frombuffer(
+                self.read_exact(returned * 4), dtype="<u4"
+            )
+            self.expect("NEXT")
+            logits[start : start + count] = chunk_logits
+            latency[start : start + count] = chunk_latency
+
+        done = self.expect("DONE")
+        parts = done.split()
+        summary = {
+            "arena_used_bytes": int(parts[1]),
+            "free_heap_bytes": int(parts[2]),
+            "elapsed_ms": int(parts[3]),
+            "processed_windows": int(parts[4]),
+        }
+        return logits, latency, summary
+
+
+def latency_stats(latency_us: np.ndarray) -> dict:
+    values = latency_us.astype(np.float64) / 1000.0
+    return {
+        "latency_mean_ms": float(values.mean()),
+        "latency_std_ms": float(values.std(ddof=1)) if len(values) > 1 else 0.0,
+        "latency_median_ms": float(np.median(values)),
+        "latency_p90_ms": float(np.percentile(values, 90)),
+        "latency_p95_ms": float(np.percentile(values, 95)),
+        "latency_p99_ms": float(np.percentile(values, 99)),
+        "latency_min_ms": float(values.min()),
+        "latency_max_ms": float(values.max()),
+        "latency_throughput_windows_s": float(1000.0 / values.mean()),
+    }
+
+
+def _short_labels(rows: Iterable[dict]) -> list[str]:
+    return [
+        f"{DISPLAY[row['model']]}\n{row['variant']}" for row in rows
+    ]
+
+
+def _ordered_frame(rows: list[dict]) -> pd.DataFrame:
+    """Row order used by the tables and plots: baseline then improved, and
+    within each variant the architecture order from config."""
+    frame = pd.DataFrame(rows)
+    frame["_variant_order"] = frame["variant"].map(
+        {"baseline": 0, "improved": 1}
+    ).fillna(9)
+    frame["_model_order"] = frame["model"].map(
+        {name: i for i, name in enumerate(config.MODEL_NAMES)}
+    ).fillna(9)
+    return (
+        frame.sort_values(["_variant_order", "_model_order"])
+        .drop(columns=["_variant_order", "_model_order"])
+        .reset_index(drop=True)
+    )
+
+
+def _load_saved_record(out_dir: Path, spec: ModelSpec) -> dict | None:
+    """Return a previously written metrics record, or None if unavailable."""
+    metrics_path = out_dir / "metrics" / f"{spec.name}.json"
+    latency_path = out_dir / "raw" / f"device_latency_us_{spec.name}.npy"
+    if not (metrics_path.exists() and latency_path.exists()):
+        return None
+    saved = json.loads(metrics_path.read_text(encoding="utf-8"))
+    return {
+        key: value
+        for key, value in saved.items()
+        if key not in ("device_metrics", "host_metrics")
+    }
+
+
+def _plot_results(frame: pd.DataFrame, latency_map: dict, out_dir: Path) -> None:
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    plots = out_dir / "plots"
+    plots.mkdir(parents=True, exist_ok=True)
+    labels = _short_labels(frame.to_dict("records"))
+    colors = [COLORS[v] for v in frame["variant"]]
+
+    fig, ax = plt.subplots(figsize=(11, 4.8))
+    ax.bar(labels, frame["device_accuracy"], color=colors, width=0.68)
+    ax.set_ylabel("Accuracy")
+    ax.set_ylim(0.85, 1.0)
+    ax.set_title("HAR6 int8 accuracy on the ESP32-S3 (2,947 test windows)")
+    ax.grid(axis="y", alpha=0.3)
+    fig.tight_layout()
+    fig.savefig(plots / "device_accuracy.png", dpi=180)
+    plt.close(fig)
+
+    fig, ax = plt.subplots(figsize=(11, 4.8))
+    x = np.arange(len(frame))
+    width = 0.38
+    ax.bar(
+        x - width / 2,
+        frame["device_static_macro_f1"],
+        width,
+        label="device",
+        color=colors,
+    )
+    ax.bar(
+        x + width / 2,
+        frame["host_static_macro_f1"],
+        width,
+        label="host int8 (same model)",
+        color="#999999",
+        alpha=0.75,
+    )
+    ax.set_xticks(x, labels)
+    ax.set_ylabel("SITTING/STANDING macro F1")
+    ax.set_ylim(0.7, 1.0)
+    ax.set_title("Posture F1: device vs host reference")
+    ax.legend(frameon=False)
+    ax.grid(axis="y", alpha=0.3)
+    fig.tight_layout()
+    fig.savefig(plots / "device_vs_host_static_f1.png", dpi=180)
+    plt.close(fig)
+
+    fig, ax = plt.subplots(figsize=(11, 4.8))
+    ax.bar(
+        labels,
+        frame["latency_mean_ms"],
+        yerr=frame["latency_std_ms"],
+        color=colors,
+        width=0.68,
+        capsize=3,
+    )
+    ax.set_ylabel("Inference latency (ms)")
+    ax.set_title("Per-window int8 inference latency (mean ± SD)")
+    ax.grid(axis="y", alpha=0.3)
+    fig.tight_layout()
+    fig.savefig(plots / "device_latency.png", dpi=180)
+    plt.close(fig)
+
+    fig, ax = plt.subplots(figsize=(11, 4.8))
+    series = [
+        latency_map[row["name"]] / 1000.0 for row in frame.to_dict("records")
+    ]
+    ax.boxplot(series, showfliers=False)
+    ax.set_xticks(range(1, len(series) + 1), labels)
+    ax.set_ylabel("Inference latency (ms)")
+    ax.set_title("Latency distribution over 2,947 sequential inferences")
+    ax.grid(axis="y", alpha=0.3)
+    fig.tight_layout()
+    fig.savefig(plots / "device_latency_distribution.png", dpi=180)
+    plt.close(fig)
+
+    fig, ax = plt.subplots(figsize=(11, 4.8))
+    x = np.arange(len(frame))
+    width = 0.38
+    ax.bar(
+        x - width / 2,
+        frame["device_sitting_f1"],
+        width,
+        label="SITTING F1",
+        color=colors,
+    )
+    ax.bar(
+        x + width / 2,
+        frame["device_standing_f1"],
+        width,
+        label="STANDING F1",
+        color="#BBBBBB",
+        edgecolor="#555555",
+    )
+    ax.set_xticks(x, labels)
+    ax.set_ylim(0.6, 1.0)
+    ax.set_ylabel("F1")
+    ax.set_title("Per-posture F1 measured on the device")
+    ax.legend(frameon=False)
+    ax.grid(axis="y", alpha=0.3)
+    fig.tight_layout()
+    fig.savefig(plots / "device_posture_f1.png", dpi=180)
+    plt.close(fig)
+
+    recalls = np.array(
+        [json.loads(v) for v in frame["per_class_recall"]]
+    )
+    fig, ax = plt.subplots(figsize=(10, 4.5))
+    image = ax.imshow(recalls, aspect="auto", cmap="viridis", vmin=0.5, vmax=1.0)
+    ax.set_xticks(range(len(config.ACTIVITIES)), config.ACTIVITIES, rotation=25)
+    ax.set_yticks(range(len(frame)), labels)
+    ax.set_title("Per-class recall, device int8")
+    fig.colorbar(image, ax=ax, label="recall")
+    fig.tight_layout()
+    fig.savefig(plots / "device_per_class_recall.png", dpi=180)
+    plt.close(fig)
+
+
+def _write_summary(
+    frame: pd.DataFrame,
+    device_info: dict,
+    out_dir: Path,
+    windows: int,
+    chunk: int,
+    serial_log: list[str],
+) -> None:
+    lines = [
+        f"# Device results: {device_info.get('board', 'unknown')}",
+        "",
+        f"Firmware reports `{device_info.get('raw', '')}`.",
+        "",
+        "## Protocol",
+        "",
+        f"* {windows:,} official test windows streamed over UART at {BAUD} baud "
+        f"in chunks of {chunk}.",
+        "* Each window is the raw six-channel signal. The device applies the",
+        "  frozen training scaler, quantizes the signal input, computes and",
+        "  quantizes the 12-value statistics branch where the model has one,",
+        "  invokes the int8 model, and returns six int8 logits.",
+        "* Latency below is `esp_timer` around `interpreter->Invoke()` only; it",
+        "  excludes UART transfer and host-side work.",
+        "* Accuracy is computed from the device logits. The host int8 column is",
+        "  the reference from the same committed `.tflite` file.",
+        "",
+        "## Results",
+        "",
+        "| model | variant | device acc | host acc | device S/St F1 | host S/St F1 | SITTING F1 | STANDING F1 | agreement | mean ms | median ms | p95 ms | arena KiB |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for row in frame.to_dict("records"):
+        lines.append(
+            f"| {DISPLAY[row['model']]} | {row['variant']} | "
+            f"{row['device_accuracy']:.4f} | {row['host_accuracy']:.4f} | "
+            f"{row['device_static_macro_f1']:.4f} | "
+            f"{row['host_static_macro_f1']:.4f} | "
+            f"{row['device_sitting_f1']:.4f} | "
+            f"{row['device_standing_f1']:.4f} | "
+            f"{row['agreement']:.4f} | {row['latency_mean_ms']:.3f} | "
+            f"{row['latency_median_ms']:.3f} | {row['latency_p95_ms']:.3f} | "
+            f"{row['arena_used_bytes'] / 1024:.1f} |"
+        )
+    lines += [
+        "",
+        "## Integrity checks",
+        "",
+        f"* Minimum device/host prediction agreement: "
+        f"**{frame['agreement'].min():.6f}** "
+        f"({int(frame['mismatches'].sum())} mismatched windows in total).",
+        "* Every chunk carried an FNV-1a checksum and the host aborted on any",
+        "  mismatch; the run completed with all checks passing.",
+        f"* Arena figures are `interpreter->arena_used_bytes()` after "
+        f"`AllocateTensors()`, requested with headroom.",
+        "",
+        "## Files",
+        "",
+        "* `device_results.csv` - one row per model, all metrics.",
+        "* `metrics/<variant>_<model>.json` - full classification metrics,",
+        "  latency distribution and artifact hashes.",
+        "* `raw/` - device logits, predictions and per-window latencies.",
+        "* `plots/` - figures for the paper.",
+        "* `serial_log.txt` - controller transcript (binary payloads omitted).",
+        "",
+        "Generated by `python -m har6.device`.",
+        "",
+    ]
+    (out_dir / "SUMMARY.md").write_text("\n".join(lines), encoding="utf-8")
+    (out_dir / "serial_log.txt").write_text(
+        "\n".join(serial_log) + "\n", encoding="utf-8"
+    )
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--port", default=None)
+    parser.add_argument("--board", default="esp32s3")
+    parser.add_argument("--out", type=Path, default=None)
+    parser.add_argument("--seed", type=int, default=config.SEEDS[0])
+    parser.add_argument("--chunk", type=int, default=32)
+    parser.add_argument("--max-windows", type=int, default=None)
+    parser.add_argument("--models", default=None)
+    parser.add_argument("--reset", action="store_true")
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--skip-existing", action="store_true")
+    parser.add_argument("--aggregate-only", action="store_true")
+    parser.add_argument("--arena-scale", type=float, default=1.25)
+    args = parser.parse_args(argv)
+    if not args.aggregate_only and not args.port:
+        parser.error("--port is required unless --aggregate-only is set")
+    keep_host_awake()
+
+    out_dir = args.out or (config.PROJECT_ROOT / "device_results" / args.board)
+    (out_dir / "raw").mkdir(parents=True, exist_ok=True)
+    (out_dir / "metrics").mkdir(parents=True, exist_ok=True)
+
+    raw = data.load_raw()
+    X = raw["X_test"].astype(np.float32, copy=False)
+    y = raw["y_test"].astype(np.int64)
+    if args.max_windows is not None:
+        X = X[: args.max_windows]
+        y = y[: args.max_windows]
+
+    specs = collect_specs(args.seed)
+    if args.models:
+        wanted = {name.strip() for name in args.models.split(",")}
+        specs = [
+            spec
+            for spec in specs
+            if spec.model in wanted or spec.name in wanted
+        ]
+    if not specs:
+        raise SystemExit("no models selected")
+
+    if args.aggregate_only:
+        rows = []
+        latency_map: dict[str, np.ndarray] = {}
+        for spec in specs:
+            record = _load_saved_record(out_dir, spec)
+            if record is None:
+                print(f"  missing saved metrics for {spec.name}", flush=True)
+                continue
+            rows.append(record)
+            latency_map[spec.name] = np.load(
+                out_dir / "raw" / f"device_latency_us_{spec.name}.npy"
+            )
+        if not rows:
+            raise SystemExit("no saved metrics to aggregate")
+        frame = _ordered_frame(rows)
+        frame.to_csv(out_dir / "device_results.csv", index=False)
+        _plot_results(frame, latency_map, out_dir)
+        info_path = out_dir / "device_info.json"
+        if info_path.exists():
+            info = json.loads(info_path.read_text(encoding="utf-8"))
+        else:
+            info = {
+                "board": args.board,
+                "raw": f"INFO {args.board} (aggregated from saved metrics)",
+            }
+        log_path = out_dir / "serial_log.txt"
+        serial_log = (
+            log_path.read_text(encoding="utf-8").splitlines()
+            if log_path.exists()
+            else []
+        )
+        _write_summary(
+            frame, info, out_dir, len(y), args.chunk, serial_log
+        )
+        print(f"Wrote {out_dir / 'device_results.csv'} from {len(rows)} models")
+        return 0
+
+    device = Device(args.port, reset=args.reset)
+    try:
+        info = device.info
+        print(f"device: {info.get('raw')}", flush=True)
+        (out_dir / "device_info.json").write_text(
+            json.dumps(info, indent=2), encoding="utf-8"
+        )
+        if args.dry_run:
+            for name, index in sorted(
+                (k, v) for k, v in device.models.items() if ":" not in k
+            ):
+                print(f"  [{index}] {name}", flush=True)
+            return 0
+
+        rows = []
+        latency_map: dict[str, np.ndarray] = {}
+        for position, spec in enumerate(specs, 1):
+            if args.skip_existing:
+                record = _load_saved_record(out_dir, spec)
+                if record is not None:
+                    rows.append(record)
+                    latency_map[spec.name] = np.load(
+                        out_dir / "raw" / f"device_latency_us_{spec.name}.npy"
+                    )
+                    print(
+                        f"[{position}/{len(specs)}] {spec.display} "
+                        f"(existing, acc {record['device_accuracy']:.4f})",
+                        flush=True,
+                    )
+                    continue
+            if spec.name not in device.models:
+                raise RuntimeError(f"firmware does not expose {spec.name}")
+            index = device.models[spec.name]
+            estimate = int(spec.manifest["arena_estimate_bytes"])
+            arena_kib = int(
+                math.ceil(
+                    (estimate * args.arena_scale + 8192) / 4096.0
+                )
+                * 4
+            )
+            print(
+                f"[{position}/{len(specs)}] {spec.display} "
+                f"(arena {arena_kib} KiB, chunk {args.chunk})",
+                flush=True,
+            )
+            started = time.time()
+            for attempt in range(1, 4):
+                try:
+                    logits, latency, summary = device.run_model(
+                        index, X, args.chunk, arena_kib
+                    )
+                    break
+                except OSError as exc:
+                    # A USB suspend or re-enumeration invalidates the pyserial
+                    # handle (ClearCommError / access denied).  Reopen the port,
+                    # which resets the board, and redo the model from window 0
+                    # so the saved measurements always cover the whole set.
+                    if attempt == 3:
+                        raise
+                    print(
+                        f"    serial link lost ({exc}); reconnecting "
+                        f"(attempt {attempt}/3)",
+                        flush=True,
+                    )
+                    device.close()
+                    time.sleep(2.0)
+                    device = Device(args.port, reset=args.reset)
+                    if spec.name not in device.models:
+                        raise RuntimeError(
+                            f"firmware does not expose {spec.name}"
+                        )
+                    index = device.models[spec.name]
+                    started = time.time()
+            wall_s = time.time() - started
+            predictions = logits.argmax(axis=1).astype(np.int64)
+            device_metrics = metrics.classification_metrics(y, predictions)
+
+            host_pred = spec.host_predictions
+            if len(host_pred) != len(y):
+                host_pred = host_pred[: len(y)]
+            agreement = float(np.mean(predictions == host_pred))
+            mismatches = int(np.sum(predictions != host_pred))
+
+            latency_map[spec.name] = latency
+            np.save(
+                out_dir / "raw" / f"device_logits_{spec.name}.npy", logits
+            )
+            np.save(
+                out_dir / "raw" / f"device_latency_us_{spec.name}.npy", latency
+            )
+            np.save(
+                out_dir / "raw" / f"device_predictions_{spec.name}.npy",
+                predictions.astype(np.int16),
+            )
+            digest = hashlib.sha256(spec.tflite.read_bytes()).hexdigest()
+            record = {
+                "board": args.board,
+                "variant": spec.variant,
+                "model": spec.model,
+                "name": spec.name,
+                "seed": spec.seed,
+                "precision": "int8",
+                "n_windows": int(len(y)),
+                "device_accuracy": device_metrics["accuracy"],
+                "device_macro_f1": device_metrics["macro_f1"],
+                "device_static_macro_f1": device_metrics["static_macro_f1"],
+                "device_sitting_f1": device_metrics["sitting_f1"],
+                "device_standing_f1": device_metrics["standing_f1"],
+                "device_sitting_recall": device_metrics["sitting_recall"],
+                "device_standing_recall": device_metrics["standing_recall"],
+                "host_accuracy": spec.host_metrics["accuracy"],
+                "host_macro_f1": spec.host_metrics["macro_f1"],
+                "host_static_macro_f1": spec.host_metrics["static_macro_f1"],
+                "host_sitting_f1": spec.host_metrics["sitting_f1"],
+                "host_standing_f1": spec.host_metrics["standing_f1"],
+                "agreement": agreement,
+                "mismatches": mismatches,
+                "arena_requested_kib": arena_kib,
+                "params": int(spec.manifest["params"]),
+                "size_bytes": int(spec.manifest["size_bytes"]),
+                "macs": int(spec.manifest["macs"]),
+                "tflite_sha256": digest,
+                "wall_seconds": wall_s,
+                **{k: summary[k] for k in
+                   ("arena_used_bytes", "free_heap_bytes", "elapsed_ms")},
+                **latency_stats(latency),
+                "per_class_f1": json.dumps(device_metrics["per_class_f1"]),
+                "per_class_recall": json.dumps(device_metrics["per_class_recall"]),
+                "confusion_matrix": json.dumps(
+                    device_metrics["confusion_matrix"]
+                ),
+            }
+            rows.append(record)
+            (out_dir / "metrics" / f"{spec.name}.json").write_text(
+                json.dumps(
+                    {
+                        **record,
+                        "device_metrics": device_metrics,
+                        "host_metrics": spec.host_metrics,
+                    },
+                    indent=2,
+                ),
+                encoding="utf-8",
+            )
+            print(
+                f"    device acc {device_metrics['accuracy']:.4f} "
+                f"staticF1 {device_metrics['static_macro_f1']:.4f} "
+                f"agreement {agreement:.4f} "
+                f"mean {record['latency_mean_ms']:.3f} ms "
+                f"p95 {record['latency_p95_ms']:.3f} ms "
+                f"arena {summary['arena_used_bytes'] / 1024:.1f} KiB",
+                flush=True,
+            )
+
+        frame = _ordered_frame(rows)
+        frame.to_csv(out_dir / "device_results.csv", index=False)
+        _plot_results(frame, latency_map, out_dir)
+        _write_summary(
+            frame, info, out_dir, len(y), args.chunk, device.log
+        )
+        print(f"\nWrote {out_dir / 'device_results.csv'}")
+        print(f"Wrote {out_dir / 'SUMMARY.md'}")
+        return 0
+    finally:
+        device.close()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,19 @@
+# Common defaults for the HAR6 device benchmark.
+#
+# The benchmark owns UART0 directly for a framed binary protocol, so the IDF
+# console is disabled.  CPU frequency is pinned to 240 MHz so latency numbers
+# are comparable across boots and boards.
+#
+# The task watchdog is not started: a single dilated-TCN Invoke() runs for about
+# one second, and a 32-window chunk keeps the benchmark task busy for ~32 s, so
+# the idle-task watchdog would fire and its logging would perturb the very
+# latency being measured.  The firmware is a dedicated benchmark, not a service.
+CONFIG_ESP_CONSOLE_NONE=y
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+CONFIG_FREERTOS_HZ=1000
+CONFIG_LOG_DEFAULT_LEVEL_ERROR=y
+CONFIG_ESP_TASK_WDT_INIT=n
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"

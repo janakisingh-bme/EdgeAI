@@ -12,3 +12,15 @@ har6/results/smoke/
 har6/results/logs/
 har6/results/sweep/histories/
 har6/results/sweep/logits/
+
+# ESP-IDF firmware build outputs (regenerate with `idf.py build`)
+har6/firmware/build/
+har6/firmware/build-*/
+har6/firmware/managed_components/
+har6/firmware/sdkconfig
+har6/firmware/sdkconfig.old
+har6/firmware/dependencies.lock
+har6/firmware/*.log
+
+# Throwaway device run transcripts
+device_results_*.log

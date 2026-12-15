@@ -13,6 +13,10 @@ negative result: the best SITTING/STANDING macro F1 comes from the plain
 CNN-GRU baseline (0.880 ± 0.014, 93.6% accuracy, 92 KiB int8), and none of the
 three candidate improvements tested there survives subject-disjoint evaluation.
 The headline table is in [`har6/results/SUMMARY.md`](har6/results/SUMMARY.md).
+The same eight seed-42 int8 models were also executed on an ESP32-S3; device
+accuracy matches the host int8 reference to within 0.14 points, and the dilated
+TCN costs about 1.005 s per window versus roughly 11 ms for CNN-GRU. Those
+measured device results are in [`device_results/`](device_results/README.md).
 
 ## Dataset and input
 
@@ -170,12 +174,11 @@ python sitting_bias_experiment.py
 
 ### Real-device speed and RAM
 
-Real-device latency and peak RAM have not yet been measured. The current
-environment has only a CPU runtime and no connected device or device
-benchmarking toolchain, so host timings would not be a valid substitute.
-Device measurements are deferred until deployment; benchmark the same float32
-and int8 TFLite models on the selected target with a consistent warm-up and
-repeated-inference protocol.
+Real-device latency and peak RAM for the **nine-channel** models have not yet
+been measured. The six-channel `har6` models were measured on an ESP32-S3; see
+[`device_results/`](device_results/README.md). Host timings are not a valid
+substitute for device measurements, so the nine-channel numbers remain
+deferred until those models are deployed.
 
 ## Full classification reports and confusion matrices
 
