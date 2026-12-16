@@ -46,19 +46,58 @@ $env:PYTHONUTF8 = '1'
 . $env:IDF_PATH\export.ps1
 Set-Location har6\firmware
 
-# ESP32-S3
-idf.py set-target esp32s3
-idf.py build
-idf.py -p COM8 -b 460800 flash
+# From the repository root: build, flash, and optionally monitor.
+# The script uses an independent build directory per chip target.
+.\\har6\\firmware\\flash.ps1 -Target esp32s3 -Port COM8
+.\\har6\\firmware\\flash.ps1 -Target esp32 -Port COM8
 
-# ESP32
-idf.py set-target esp32
-idf.py build
-idf.py -p COM8 -b 460800 flash
+# Append -Monitor to stay in the serial monitor after flashing.
+.\\har6\\firmware\\flash.ps1 -Target esp32s3 -Port COM8 -Monitor
 ```
 
-Deleting `sdkconfig` between targets makes `idf.py` re-apply the matching
-`sdkconfig.defaults.<target>`.
+Or run `idf.py` manually as below. Use a separate build directory for each
+target; deleting `sdkconfig` between targets is necessary if reusing one.
+
+```powershell
+Set-Location har6\\firmware
+idf.py -B build-esp32s3 set-target esp32s3
+idf.py -B build-esp32s3 build
+idf.py -B build-esp32s3 -p COM8 -b 460800 flash
+idf.py -B build-esp32 set-target esp32
+idf.py -B build-esp32 build
+idf.py -B build-esp32 -p COM8 -b 460800 flash
+```
+
+### Optional experimental models
+
+The canonical firmware embeds the eight checked-in seed-42 models. To embed
+additional int8 artifacts, pass semicolon-separated `NAME=PATH` values to the
+component CMake cache variable. Firmware inventory names should match the
+host runner's `<model>_<variant>` names:
+
+```powershell
+# Example only: first train/export the candidate artifacts (see below).
+$idfExtra = 'dws_cnn_residual_baseline=C:/path/to/residual/int8.tflite'
+idf.py -B build-residual -D "HAR6_EXTRA_MODELS=$idfExtra" build
+idf.py -B build-residual -p COM8 -b 460800 flash
+```
+
+To generate candidate artifacts in the repository's expected layout, run the
+opt-in architecture names through the existing train/export pipeline (the
+training command can be long):
+
+```powershell
+python -m har6.cli run --seeds 43 --variants baseline --models dws_cnn_residual,dws_cnn_linear_bottleneck
+```
+
+The resulting artifacts are under
+`har6/results/runs/baseline/<model>/seed<seed>/int8.tflite`. Supply those
+artifact paths as extra models, with unique firmware names such as
+`dws_cnn_residual_baseline` and `dws_cnn_linear_bottleneck_baseline`. The
+`har6.device` runner discovers completed candidate artifacts and can select
+them with `--models dws_cnn_residual_baseline,dws_cnn_linear_bottleneck_baseline`.
+Candidate builders are research implementations and are not equivalent to
+previously reported experimental checkpoints until trained and measured.
 
 ## TFLM notes
 

@@ -67,3 +67,6 @@ BIAS_CLASSES = (SITTING_INDEX, STANDING_INDEX)
 
 VARIANTS = ("baseline", "improved")
 MODEL_NAMES = ("dws_cnn", "res_se_cnn", "cnn_gru", "dilated_tcn")
+# Architecture experiments are opt-in and do not alter the canonical benchmark.
+EXPERIMENTAL_MODEL_NAMES = ("dws_cnn_residual", "dws_cnn_linear_bottleneck")
+ALL_MODEL_NAMES = MODEL_NAMES + EXPERIMENTAL_MODEL_NAMES

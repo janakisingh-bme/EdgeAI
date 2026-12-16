@@ -8,7 +8,7 @@ import pytest
 from har6 import config, models
 
 
-@pytest.mark.parametrize("name", config.MODEL_NAMES)
+@pytest.mark.parametrize("name", config.ALL_MODEL_NAMES)
 @pytest.mark.parametrize("use_stats", [False, True])
 def test_models_build_under_budget(name, use_stats):
     model = models.build_model(name, use_stats=use_stats)
@@ -24,7 +24,7 @@ def test_models_build_under_budget(name, use_stats):
         assert tuple(inputs[0].shape) == (None, 128, 6)
 
 
-@pytest.mark.parametrize("name", config.MODEL_NAMES)
+@pytest.mark.parametrize("name", config.ALL_MODEL_NAMES)
 def test_stats_branch_adds_the_same_parameters(name):
     plain = models.build_model(name, use_stats=False).count_params()
     stats = models.build_model(name, use_stats=True).count_params()

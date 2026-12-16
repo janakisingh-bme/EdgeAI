@@ -52,6 +52,33 @@ dilation from `CONV_2D`, which defeats both the flatbuffer check and the
 esp-nn int8 kernel path. The custom layer produces real `CONV_2D` ops with
 `dilation_h = 1`, `dilation_w ∈ {1, 2, 4, 8, 16}` and no space-to-batch ops.
 
+## Architecture stabilization follow-up (exploratory)
+
+A separate stabilization experiment evaluated residual connections and a linear
+bottleneck on the weaker DWS-CNN seeds. The measurements below are exploratory
+single-seed results supplied for this follow-up; they are not part of the
+committed four-architecture benchmark matrix above, and should not be treated
+as a multi-seed result or a deployment-ready model selection. Isolated candidate
+builders are now available as `dws_cnn_residual` and
+`dws_cnn_linear_bottleneck` in `har6/models.py`; they do not alter or overwrite
+the established `dws_cnn` artifacts. The builders still need training/export,
+int8 verification and device validation before the reported measurements can
+be tied to repository artifacts.
+
+| Seed | Starting accuracy / static-posture F1 | Residual accuracy / static-posture F1 | Linear-bottleneck accuracy / static-posture F1 |
+|---:|---:|---:|---:|
+| 43 | 0.9125 / 0.8356 | **0.9304 / 0.8452** | 0.9277 / 0.8453 |
+| 45 | 0.9277 / 0.8360 | 0.9257 / **0.8624** | — |
+
+Both changes were reported to add zero MACs. The seed-45 residual result
+improves static-posture F1 by 0.0264 absolute while reducing accuracy by 0.0020;
+this trade-off merits evaluation across the remaining seeds and the quantized
+on-device path before adoption. In particular, residuals introduce `ADD`
+operators: the current firmware resolver already registers `AddAdd()`, but
+that registration alone does not establish that the candidate flatbuffer
+allocates and invokes successfully on the target. The existing on-device
+benchmark artifacts cover the eight committed baseline/improved models only.
+
 ## Improvement under test
 
 The `improved` variant adds three things and nothing else:
@@ -227,6 +254,21 @@ The tables, per-seed CSVs and plots are generated, not hand-written:
 * `har6/results/model_manifest.csv` — params, size, MACs, arena, op set;
 * `har6/results/plots/` — accuracy, macro F1, SITTING/STANDING F1, per-seed
   variability, confusion matrices and host latency against MACs.
+
+## Install Python dependencies
+
+From the repository root, create an isolated environment and install the
+pinned dependencies used by the tests and HAR6 UART runner:
+
+```bash
+python -m venv .venv
+. .venv/bin/activate  # Windows PowerShell: .venv\\Scripts\\Activate.ps1
+python -m pip install -r requirements.txt
+python -m pytest har6/tests -q
+```
+
+ESP-IDF is a separate toolchain and is not installed by `requirements.txt`.
+See [`firmware/README.md`](firmware/README.md) for the ESP32 and ESP32-S3 setup.
 
 ## Layout
 
