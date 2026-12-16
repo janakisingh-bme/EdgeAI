@@ -1,0 +1,9 @@
+# Python environment used for HAR6 training, evaluation, and UART device tests.
+# ESP-IDF itself is installed separately; see har6/firmware/README.md.
+tensorflow-cpu==2.22.0
+numpy==2.4.6
+pandas==3.1.2
+scikit-learn==1.9.1
+matplotlib==3.11.2
+pytest==9.2.0
+pyserial==3.5

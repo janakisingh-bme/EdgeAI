@@ -49,6 +49,8 @@ DISPLAY = {
     "res_se_cnn": "Res-SE-CNN",
     "cnn_gru": "CNN-GRU",
     "dilated_tcn": "Dilated TCN",
+    "dws_cnn_residual": "DWS-CNN residual",
+    "dws_cnn_linear_bottleneck": "DWS-CNN linear bottleneck",
 }
 
 COLORS = {
@@ -109,25 +111,32 @@ class ModelSpec:
 
     @property
     def display(self) -> str:
-        return f"{DISPLAY[self.model]} ({self.variant})"
+        return f"{DISPLAY.get(self.model, self.model)} ({self.variant})"
 
 
 def collect_specs(seed: int) -> list[ModelSpec]:
+    """Collect committed benchmark models plus any completed opt-in runs."""
     manifest = load_manifest()
     specs: list[ModelSpec] = []
     for variant in ("baseline", "improved"):
-        for model in config.MODEL_NAMES:
-            run_dir = config.RUNS_DIR / variant / model / f"seed{seed}"
+        variant_dir = config.RUNS_DIR / variant
+        for run_dir in sorted(variant_dir.glob(f"*/seed{seed}")):
+            model = run_dir.parent.name
             tflite = run_dir / "int8.tflite"
             metrics_path = run_dir / "metrics_int8.json"
             predictions_path = run_dir / "predictions_int8.npy"
-            if not (tflite.exists() and metrics_path.exists()):
-                raise FileNotFoundError(f"missing artifacts in {run_dir}")
+            manifest_path = run_dir / "manifest_int8.json"
+            if not all(p.exists() for p in (tflite, metrics_path, predictions_path)):
+                continue
             row = manifest[
                 (manifest["variant"] == variant) & (manifest["model"] == model)
             ]
-            if row.empty:
-                raise FileNotFoundError(f"no manifest row for {variant}/{model}")
+            if not row.empty:
+                model_manifest = row.iloc[0].to_dict()
+            elif manifest_path.exists():
+                model_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            else:
+                raise FileNotFoundError(f"no int8 manifest for {variant}/{model}/seed{seed}")
             specs.append(
                 ModelSpec(
                     variant=variant,
@@ -135,11 +144,13 @@ def collect_specs(seed: int) -> list[ModelSpec]:
                     seed=seed,
                     tflite=tflite,
                     run_dir=run_dir,
-                    manifest=row.iloc[0].to_dict(),
-                    host_metrics=json.loads(metrics_path.read_text())["test_metrics"],
+                    manifest=model_manifest,
+                    host_metrics=json.loads(metrics_path.read_text(encoding="utf-8"))["test_metrics"],
                     host_predictions=np.load(predictions_path).astype(np.int64),
                 )
             )
+    if not specs:
+        raise FileNotFoundError(f"no complete int8 run artifacts for seed {seed}")
     return specs
 
 
@@ -326,7 +337,7 @@ def latency_stats(latency_us: np.ndarray) -> dict:
 
 def _short_labels(rows: Iterable[dict]) -> list[str]:
     return [
-        f"{DISPLAY[row['model']]}\n{row['variant']}" for row in rows
+        f"{DISPLAY.get(row['model'], row['model'])}\n{row['variant']}" for row in rows
     ]
 
 
@@ -338,7 +349,7 @@ def _ordered_frame(rows: list[dict]) -> pd.DataFrame:
         {"baseline": 0, "improved": 1}
     ).fillna(9)
     frame["_model_order"] = frame["model"].map(
-        {name: i for i, name in enumerate(config.MODEL_NAMES)}
+        {name: i for i, name in enumerate(config.ALL_MODEL_NAMES)}
     ).fillna(9)
     return (
         frame.sort_values(["_variant_order", "_model_order"])
@@ -514,7 +525,7 @@ def _write_summary(
     ]
     for row in frame.to_dict("records"):
         lines.append(
-            f"| {DISPLAY[row['model']]} | {row['variant']} | "
+            f"| {DISPLAY.get(row['model'], row['model'])} | {row['variant']} | "
             f"{row['device_accuracy']:.4f} | {row['host_accuracy']:.4f} | "
             f"{row['device_static_macro_f1']:.4f} | "
             f"{row['host_static_macro_f1']:.4f} | "

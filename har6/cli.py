@@ -386,7 +386,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     _ensure_results()
     seeds = utils.parse_seeds(args.seeds)
     variants = utils.parse_names(args.variants, config.VARIANTS)
-    model_names = utils.parse_names(args.models, config.MODEL_NAMES)
+    model_names = utils.parse_names(args.models, config.ALL_MODEL_NAMES)
 
     print("Preparing final training split (all 21 official train subjects) ...")
     split = data.prepare(use_validation=False)

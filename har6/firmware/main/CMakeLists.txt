@@ -1,7 +1,7 @@
-# Eight int8 artifacts: four architectures, baseline and improved, seed 42.
-# The improved arms were re-exported after the leave-one-subject-out bias gate
-# rejected the posture bias, so they differ from baseline only by the 12-value
-# statistics branch.
+# Canonical eight int8 artifacts: four architectures, baseline and improved,
+# seed 42. Optional NAME=PATH entries can be supplied through the CMake cache
+# (for example, trained experimental candidates) without editing this file.
+# Names must match the device sweep's <model>_<variant> convention.
 set(HAR6_MODEL_PAIRS
     "dws_cnn_baseline=${CMAKE_CURRENT_LIST_DIR}/../../results/runs/baseline/dws_cnn/seed42/int8.tflite"
     "dws_cnn_improved=${CMAKE_CURRENT_LIST_DIR}/../../results/runs/improved/dws_cnn/seed42/int8.tflite"
@@ -12,6 +12,20 @@ set(HAR6_MODEL_PAIRS
     "dilated_tcn_baseline=${CMAKE_CURRENT_LIST_DIR}/../../results/runs/baseline/dilated_tcn/seed42/int8.tflite"
     "dilated_tcn_improved=${CMAKE_CURRENT_LIST_DIR}/../../results/runs/improved/dilated_tcn/seed42/int8.tflite"
 )
+set(HAR6_EXTRA_MODELS "" CACHE STRING
+    "Semicolon-separated extra NAME=PATH int8 model artifacts to embed")
+foreach(extra_model IN LISTS HAR6_EXTRA_MODELS)
+    string(FIND "${extra_model}" "=" delimiter)
+    if(delimiter LESS 1)
+        message(FATAL_ERROR "Invalid HAR6_EXTRA_MODELS entry '${extra_model}'; expected NAME=PATH")
+    endif()
+    math(EXPR path_start "${delimiter} + 1")
+    string(SUBSTRING "${extra_model}" ${path_start} -1 extra_path)
+    if(extra_path STREQUAL "")
+        message(FATAL_ERROR "Invalid HAR6_EXTRA_MODELS entry '${extra_model}'; path is empty")
+    endif()
+    list(APPEND HAR6_MODEL_PAIRS "${extra_model}")
+endforeach()
 
 # The artifacts are canonical under results/runs; embed them at configure time
 # instead of duplicating the binaries in git.  add_custom_command is not
