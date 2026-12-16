@@ -1,4 +1,4 @@
-"""Four compact HAR architectures.
+"""Compact HAR architectures and isolated DWS-CNN experiment candidates.
 
 The dilated TCN deliberately uses an explicit Conv2D with dilation on the
 **time axis** (W) and a singleton height axis (H).  Keras Conv1D(dilation_rate)
@@ -123,6 +123,72 @@ def build_dws_cnn(use_stats: bool = False):
     return Model([signal, stats] if stats is not None else signal, out, name="dws_cnn")
 
 
+def build_dws_residual(use_stats: bool = False):
+    """DWS-CNN candidate with a projected residual feature block.
+
+    This is an experimental candidate, kept separate from ``dws_cnn`` so the
+    established benchmark definition and its artifacts remain unchanged.
+    """
+    signal, stats = _signal_inputs(use_stats)
+    x = layers.SeparableConv1D(32, 5, padding="same", use_bias=False)(signal)
+    x = layers.BatchNormalization()(x)
+    x = layers.Activation("relu")(x)
+    x = layers.MaxPooling1D(pool_size=2)(x)
+
+    shortcut = layers.Conv1D(64, 1, padding="same", use_bias=False)(x)
+    shortcut = layers.BatchNormalization()(shortcut)
+    residual = layers.SeparableConv1D(64, 5, padding="same", use_bias=False)(x)
+    residual = layers.BatchNormalization()(residual)
+    residual = layers.Activation("relu")(residual)
+    residual = layers.SeparableConv1D(64, 3, padding="same", use_bias=False)(residual)
+    residual = layers.BatchNormalization()(residual)
+    x = layers.Add(name="residual_add")([shortcut, residual])
+    x = layers.Activation("relu")(x)
+    x = layers.MaxPooling1D(pool_size=2)(x)
+    x = layers.SeparableConv1D(64, 3, padding="same", use_bias=False)(x)
+    x = layers.BatchNormalization()(x)
+    x = layers.Activation("relu")(x)
+    x = layers.GlobalAveragePooling1D()(x)
+    return Model([signal, stats] if stats is not None else signal,
+                 _head(x, stats), name="dws_cnn_residual")
+
+
+def _linear_bottleneck_block(x, expanded_channels: int, output_channels: int,
+                             kernel_size: int, name: str):
+    """Inverted depthwise block; projection is deliberately linear."""
+    shortcut = x
+    y = layers.Conv1D(expanded_channels, 1, padding="same", use_bias=False,
+                      name=f"{name}_expand")(x)
+    y = layers.BatchNormalization(name=f"{name}_expand_bn")(y)
+    y = layers.Activation("relu6", name=f"{name}_expand_relu")(y)
+    y = layers.DepthwiseConv1D(kernel_size, padding="same", use_bias=False,
+                               name=f"{name}_depthwise")(y)
+    y = layers.BatchNormalization(name=f"{name}_depthwise_bn")(y)
+    y = layers.Activation("relu6", name=f"{name}_depthwise_relu")(y)
+    y = layers.Conv1D(output_channels, 1, padding="same", use_bias=False,
+                      name=f"{name}_project")(y)
+    y = layers.BatchNormalization(name=f"{name}_project_bn")(y)
+    if int(shortcut.shape[-1]) == output_channels:
+        y = layers.Add(name=f"{name}_skip")([shortcut, y])
+    return y
+
+
+def build_dws_linear_bottleneck(use_stats: bool = False):
+    """MobileNet-style linear bottleneck candidate for the DWS-CNN study."""
+    signal, stats = _signal_inputs(use_stats)
+    x = layers.Conv1D(32, 1, padding="same", use_bias=False, name="stem")(signal)
+    x = layers.BatchNormalization()(x)
+    x = layers.Activation("relu6")(x)
+    x = layers.MaxPooling1D(pool_size=2)(x)
+    x = _linear_bottleneck_block(x, 48, 32, 5, "bottleneck_1")
+    x = layers.MaxPooling1D(pool_size=2)(x)
+    x = _linear_bottleneck_block(x, 96, 48, 3, "bottleneck_2")
+    x = _linear_bottleneck_block(x, 96, 48, 3, "bottleneck_3")
+    x = layers.GlobalAveragePooling1D()(x)
+    return Model([signal, stats] if stats is not None else signal,
+                 _head(x, stats), name="dws_cnn_linear_bottleneck")
+
+
 def build_res_se_cnn(use_stats: bool = False):
     signal, stats = _signal_inputs(use_stats)
     x = layers.Conv1D(32, kernel_size=5, padding="same", use_bias=False)(signal)
@@ -202,6 +268,8 @@ def build_dilated_tcn(use_stats: bool = False):
 
 MODEL_BUILDERS = {
     "dws_cnn": build_dws_cnn,
+    "dws_cnn_residual": build_dws_residual,
+    "dws_cnn_linear_bottleneck": build_dws_linear_bottleneck,
     "res_se_cnn": build_res_se_cnn,
     "cnn_gru": build_cnn_gru,
     "dilated_tcn": build_dilated_tcn,
