@@ -4,10 +4,10 @@
 # console is disabled.  CPU frequency is pinned to 240 MHz so latency numbers
 # are comparable across boots and boards.
 #
-# The task watchdog is not started: a single dilated-TCN Invoke() runs for about
-# one second, and a 32-window chunk keeps the benchmark task busy for ~32 s, so
-# the idle-task watchdog would fire and its logging would perturb the very
-# latency being measured.  The firmware is a dedicated benchmark, not a service.
+# The task watchdog is not started: even the slowest model now runs ~22 ms per
+# window, but keeping the watchdog off guarantees no background logging can
+# perturb the latency being measured.  The firmware is a dedicated benchmark,
+# not a service.
 CONFIG_ESP_CONSOLE_NONE=y
 CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
 CONFIG_COMPILER_OPTIMIZATION_PERF=y

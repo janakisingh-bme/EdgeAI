@@ -37,6 +37,13 @@ def test_tcn_receptive_field_covers_the_window():
     assert models.tcn_receptive_field() >= config.WINDOW_LENGTH
 
 
+def test_ms_dws_tcn_receptive_field_matches_the_tcn():
+    # The depthwise milestone uses one dilated tap-ladder per block instead of
+    # two dense convolutions, so it needs kernel 5 to cover the window.
+    assert models.ms_dws_receptive_field() == models.tcn_receptive_field()
+    assert models.ms_dws_receptive_field() >= config.WINDOW_LENGTH
+
+
 def test_dilated_layer_shape_and_weights():
     import tensorflow as tf
 

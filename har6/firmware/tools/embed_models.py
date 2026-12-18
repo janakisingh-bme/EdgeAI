@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the firmware model table and scaler constants.
 
-The eight int8 artifacts stay canonical under ``har6/results/runs``; this script
+The ten int8 artifacts stay canonical under ``har6/results/runs``; this script
 turns them into C arrays at configure time so the firmware build has no
 duplicated binaries in the repository.  It also embeds the frozen training
 scalers so the device can reproduce the host preprocessing exactly.

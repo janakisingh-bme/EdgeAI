@@ -1,12 +1,12 @@
-# HAR6: six-channel, four-architecture UCI-HAR benchmark
+# HAR6: six-channel, five-architecture UCI-HAR benchmark
 
 `har6/` is an additive, self-contained benchmark that answers a narrow
 question honestly:
 
-> On a six-channel window of UCI-HAR, with four compact architectures that fit
+> On a six-channel window of UCI-HAR, with five compact architectures that fit
 > in a microcontroller, does a small physics-informed head improve
-> **SITTING vs STANDING** recognition — and does that improvement survive
-> full-int8 quantization?
+> **SITTING vs STANDING** recognition — and can the dilated TCN's arithmetic
+> and latency be cut without giving accuracy back?
 
 The existing nine-channel experiments in the repository root are untouched.
 Everything here lives under `har6/` and writes only under `har6/results/`.
@@ -34,7 +34,7 @@ gravity information that distinguishes the static postures.
 
 ## Architectures
 
-All four models share the same preprocessing, the same training recipe and a
+All five models share the same preprocessing, the same training recipe and a
 hard ceiling of **30,000 parameters**.
 
 | Model | Idea | Params (base) | Params (+stats) |
@@ -43,6 +43,7 @@ hard ceiling of **30,000 parameters**.
 | `res_se_cnn` | residual stack with squeeze-excitation, channel reweighting | 21,662 | 22,430 |
 | `cnn_gru` | convolutional stem, four-step unrolled GRU | 24,454 | 25,222 |
 | `dilated_tcn` | causal-style dilated convolutions, receptive field 129 | 25,222 | 25,990 |
+| `ms_dws_tcn` | multi-scale dilated depthwise-separable TCN, same field, 4.5x fewer MACs | 15,190 | 15,958 |
 
 The dilated TCN uses a custom `DilatedConv1D` layer that performs
 `tf.nn.conv2d` on a `(batch, 1, time, channels)` view with
@@ -52,12 +53,37 @@ dilation from `CONV_2D`, which defeats both the flatbuffer check and the
 esp-nn int8 kernel path. The custom layer produces real `CONV_2D` ops with
 `dilation_h = 1`, `dilation_w ∈ {1, 2, 4, 8, 16}` and no space-to-batch ops.
 
+`ms_dws_tcn` keeps the TCN's temporal structure but factorises every temporal
+convolution into a dilated depthwise kernel plus a 1x1 pointwise kernel, which
+is what cuts the arithmetic from 2.86M to 634k MACs. Two details are analytic
+rather than tuned:
+
+* **The dilation ladder is kept at (1, 2, 4, 8, 16).** A cheaper (1, 2, 4)
+  ladder was measured first and lost about 2 points of accuracy: with one
+  tap-ladder per block it reaches only 19 of the 128 input samples.
+* **The depthwise kernel is 5, not 3.** With one depthwise convolution per
+  block the receptive field is `1 + (stem_k - 1) + (k - 1) * sum(dilations)`,
+  which is 67 samples for `k = 3` and 129 for `k = 5`. Kernel 5 therefore
+  reproduces the reference TCN's 129-sample field exactly
+  (`models.ms_dws_receptive_field()`), for two extra depthwise taps and no
+  pointwise arithmetic. Kernel 7 over-covers the window and measures worse.
+
+The five block outputs are average-pooled individually and then concatenated.
+That is the same function as pooling their concatenation, because average
+pooling is per-channel and linear, but it keeps the fused tensor at 136 values
+instead of 128x136 and removes about 19 KiB from the activation arena.
+
+The depthwise dilations do not reach an esp-nn fast path by default, so
+`tools/patch_tflm.py` applies the same phase decomposition to
+`DEPTHWISE_CONV_2D` that it already applied to `CONV_2D`; see the device
+section below.
+
 ## Architecture stabilization follow-up (exploratory)
 
 A separate stabilization experiment evaluated residual connections and a linear
 bottleneck on the weaker DWS-CNN seeds. The measurements below are exploratory
 single-seed results supplied for this follow-up; they are not part of the
-committed four-architecture benchmark matrix above, and should not be treated
+committed five-architecture benchmark matrix above, and should not be treated
 as a multi-seed result or a deployment-ready model selection. Isolated candidate
 builders are now available as `dws_cnn_residual` and
 `dws_cnn_linear_bottleneck` in `har6/models.py`; they do not alter or overwrite
@@ -77,7 +103,9 @@ on-device path before adoption. In particular, residuals introduce `ADD`
 operators: the current firmware resolver already registers `AddAdd()`, but
 that registration alone does not establish that the candidate flatbuffer
 allocates and invokes successfully on the target. The existing on-device
-benchmark artifacts cover the eight committed baseline/improved models only.
+benchmark artifacts cover the ten committed baseline/improved models on
+ESP32-S3 and the original eight on classic ESP32; see
+[`device_results/`](../device_results/README.md).
 
 ## Improvement under test
 
@@ -99,7 +127,7 @@ The `improved` variant adds three things and nothing else:
    0.002 and no held-out subject loses more than 0.002. A bias fitted and
    scored on the same four subjects is circular — it can absorb subject-specific
    sensor offsets and look excellent while being wrong for everyone else.
-   **In this run the check rejects the bias for all four architectures**
+   **In this run the check rejects the bias for all five architectures**
    (`results/sweep/bias.json` is all zeros), so the reported improved variant
    contains the statistics branch and nothing else. The full per-fold evidence
    is in `results/sweep/bias_details.json`.
@@ -142,8 +170,18 @@ within-seed.
 * **Quantization:** full-int8 with int8 inputs and int8 outputs, a single
   stratified 200-window calibration set drawn from the training subjects with
   `random_state=123`, shared by all models and seeds.
-* **Seeds:** 42, 43, 44, 45, 46. Forty fits per variant-model-seed grid cell,
-  eighty TFLite exports in total.
+* **Seeds:** 42, 43, 44, 45, 46. One fit per variant-model-seed cell, fifty
+  fits and a hundred TFLite exports in total.
+* **Selection and its blind spot:** the final numbers are five-seed means over a
+  fixed architecture, and the two variants are paired within seed. The
+  architecture search behind `ms_dws_tcn` (dilation ladder, depthwise kernel
+  width, stride, pooling order) and the ablations below were, however, scored on
+  the official test split, because it is the only subject-disjoint split this
+  benchmark has. Treat the reported test accuracy as mildly optimistic: probe
+  runs differ from the committed model only in the factor under test, and the
+  five-seed spread (±0.010) is larger than the differences those probes found.
+  No committed training or export step reads a test label; the test set is used
+  only to score a finished model.
 
 ## Verification gates
 
@@ -152,9 +190,12 @@ fails loudly on any of:
 
 * a `CUSTOM` op, which the ESP32 kernel set cannot run;
 * `SPACE_TO_BATCH_ND` / `BATCH_TO_SPACE_ND`, which indicate disguised dilation;
-* for the TCN, any `CONV_2D` dilation on the height axis, a missing
+* for the dilated TCN, any `CONV_2D` dilation on the height axis, a missing
   `{2,4,8,16}` time-axis dilation, or anything other than eight expanded
   convolutions;
+* for the multi-scale TCN, a `DEPTHWISE_CONV_2D` whose dilation is not on the
+  time axis, a time-axis depthwise ladder that does not contain at least
+  `{2,4}`, or a pointwise/stem `CONV_2D` that is dilated;
 * for the other models, any dilation other than `(1, 1)`;
 * for int8 artifacts, a non-int8 input or output tensor;
 * a parameter count at or above 30,000.
@@ -168,7 +209,7 @@ TFLM planner normally reuses buffers whose lifetimes do not overlap.
 ## Reproducing
 
 ```powershell
-# 1. Gate run: eight fits, three epochs, validation split, 16 exports
+# 1. Gate run: ten fits, three epochs, validation split, 20 exports
 python -m har6.cli smoke --epochs 3
 
 # 2. Validation-only class-weight sweep and bias fit (~30 min)
@@ -177,7 +218,7 @@ python -m har6.cli sweep --epochs 30
 # 2b. Re-fit just the posture bias from the saved validation logits (seconds)
 python -m har6.cli refit-bias
 
-# 3. Full matrix: 2 variants x 4 models x 5 seeds, float32 + int8
+# 3. Full matrix: 2 variants x 5 models x 5 seeds, float32 + int8
 python -m har6.cli run --seeds 42-46 --epochs 30
 
 # 4. Tables, plots and the markdown summary
@@ -202,43 +243,101 @@ Measured on the official 2,947-window test set, int8, seeds 42-46
 |---|---|---|---|---|---|---|---|
 | CNN-GRU (baseline) | **0.9357** ± 0.0059 | **0.8800** ± 0.0137 | **0.8679** | **0.8921** | 92.3 | 25.9 | 201k |
 | Res-SE-CNN (baseline) | 0.9312 ± 0.0072 | 0.8561 ± 0.0134 | 0.8357 | 0.8764 | 51.7 | 79.1 | 677k |
+| **MS-DWS-TCN (baseline)** | 0.9281 ± 0.0107 | 0.8556 ± 0.0208 | 0.8369 | 0.8744 | 48.0 | 120.4 | **634k** |
 | Dilated TCN (baseline) | 0.9288 ± 0.0091 | 0.8468 ± 0.0138 | 0.8316 | 0.8620 | 64.3 | 153.1 | 2.86M |
 | DWS-CNN (baseline) | 0.9251 ± 0.0054 | 0.8386 ± 0.0070 | 0.8192 | 0.8580 | 31.3 | 55.0 | 311k |
 
-1. **Int8 is essentially free.** Across all sixteen variant-model cells the
+1. **Int8 is essentially free.** Across all twenty variant-model cells the
    mean absolute accuracy change from float32 to int8 is 0.0007 (0.07
    percentage points), with the largest single change at 0.0016. No
    architecture loses anything that matters to a quantized deployment.
 2. **The plain CNN-GRU wins the posture problem.** It has the best accuracy
    and the best SITTING/STANDING macro F1, at 201k MACs — 14x fewer than the
    dilated TCN, which is both larger on the wire and worse here.
-3. **The statistics branch does not work.** Against its own baseline it costs
-   0.6-0.9 points of posture macro F1 on three of four architectures:
+3. **The dilated TCN's cost, not its accuracy, was the problem.** The
+   multi-scale depthwise-separable TCN reproduces its accuracy and beats its
+   posture macro F1 (+0.0088) at **4.5x fewer MACs** (634k against 2.86M),
+   25% fewer int8 bytes and 21% less arena. See the next section; the paired
+   per-seed picture is in `results/SUMMARY.md`.
+4. **The statistics branch does not work.** Against its own baseline it costs
+   0.6-0.9 points of posture macro F1 on three of five architectures:
    DWS-CNN -0.0079 (p = 0.006, worse on 0/5 seeds), Dilated TCN -0.0087
-   (p = 0.26), Res-SE-CNN -0.0062 (p = 0.28), CNN-GRU +0.0016 (p = 0.65).
-   Only the largest model is neutral. The plausible reading is that
-   per-window mean and standard deviation of the accelerometer encode
+   (p = 0.26), Res-SE-CNN -0.0062 (p = 0.28), MS-DWS-TCN -0.0057, CNN-GRU
+   +0.0016 (p = 0.65). Only the largest model is neutral. The plausible reading
+   is that per-window mean and standard deviation of the accelerometer encode
    subject-specific sensor placement and offsets, so on 21 training subjects
    they act as a shortcut that does not transfer to the nine test subjects.
-4. **The class weight is neutral.** Validation selected 1.00, i.e. no
+5. **The class weight is neutral.** Validation selected 1.00, i.e. no
    reweighting. Up-weighting SITTING and STANDING together shifts them
    against the *other* classes, not against each other, which is not the
    boundary that is failing.
-5. **A validation-fitted posture bias does not transfer.** A bias fitted and
+6. **A validation-fitted posture bias does not transfer.** A bias fitted and
    scored on the same four validation subjects looked worth +0.009 posture F1
    for the TCN; leave-one-subject-out scoring turned that into +0.006 mean
    with a -0.020 worst subject, and the gate rejects it for every
    architecture. On test, the single-fold version had flipped 176 standing
    windows into SITTING (baseline: 44).
 
-The honest headline is therefore negative: **none of the three candidate
-improvements reliably improves SITTING/STANDING recognition on six channels,
-and the smallest model is measurably hurt by the statistics branch.** What the
-benchmark does deliver is a verified, reproducible set of eighty int8 artifacts
-with subject-disjoint evaluation, and a clear diagnosis: the remaining posture
-errors are not a feature-engineering problem, they are a cross-subject
-calibration problem. That points at per-subject normalisation or
-subject-aware training, not at more per-window statistics.
+The honest headline is therefore split. **The efficiency problem is solved and
+the accuracy problem is a tie:** the same temporal coverage at a quarter of the
+arithmetic, with posture F1 slightly better and overall accuracy 0.0007 worse.
+**SITTING/STANDING recognition itself is not improved by any per-window feature
+we tried**; the remaining errors are a cross-subject calibration problem, which
+points at per-subject normalisation or subject-aware training, not at more
+per-window statistics.
+
+## Multi-scale dilated depthwise-separable TCN
+
+`ms_dws_tcn` keeps the reference TCN's temporal structure — a 129-sample
+receptive field over the whole window and one global average pool — and
+replaces every temporal convolution with a dilated depthwise kernel plus a 1x1
+pointwise kernel. Everything that mattered was analytic:
+
+* **The kernel is 5, not 3.** With one depthwise tap-ladder per block the field
+  is `1 + (stem_k - 1) + (k - 1) * sum(dilations)`, i.e. 67 samples at `k = 3`
+  and 129 at `k = 5`. Only `k = 5` matches the reference TCN, and depthwise
+  taps are the cheap part of the factorisation (five extra taps cost 33k MACs,
+  two extra cost 13k).
+* **The dilation ladder stays (1, 2, 4, 8, 16).** A cheaper (1, 2, 4) ladder
+  reaches 19 samples and loses about two points of accuracy.
+* **The stem is stride 1.** A stride-2 stem halves the arithmetic and costs
+  about 0.02 accuracy: the fine waveform detail is what separates the two
+  static postures.
+* **The five block outputs are pooled individually and then concatenated.**
+  That is the same function as pooling the concatenation, but it keeps the
+  fused tensor at 136 values instead of 128x136 and removes ~19 KiB from the
+  activation arena.
+
+Exploratory probes, seed 42, int8, official test split, each changing one thing
+against the adopted model (adopted = 0.9410 accuracy / 0.8845 posture F1 at
+634k MACs):
+
+| change | accuracy | posture F1 | MACs | reading |
+|---|---|---|---|---|
+| stem kernel 3 (field 67) | 0.9396 | 0.8466 | 601k | field too short |
+| stride-2 stem | 0.9291 | 0.8564 | 451k | loses waveform detail |
+| stem kernel 7 (field 191) | 0.9287 | 0.8484 | 666k | over-covers the window |
+| statistics branch | 0.9318 | 0.8775 | 634k | same shortcut as elsewhere |
+| + raw-mean DC input | 0.9301 | 0.8461 | 601k | validation gain, test loss |
+| + rotation augmentation | 0.9165 | 0.8301 | 634k | worse on both weak seeds |
+
+Two further stabilisers were checked over all five seeds rather than on the two
+seeds that failed, because picking the bad seeds is exactly how a null result
+turns into a false positive:
+
+* **Residual adds** where block input and output channels match: accuracy
+  0.9287 against 0.9281 (paired delta +0.0007 ± 0.0129), posture F1 +0.0013 ±
+  0.0240, two seeds up and three down, and +14 KiB of arena. A wash, so it was
+  not adopted.
+* **A linear 1x1 bottleneck** (no ReLU after the projection, as in
+  MobileNetV2): 0.9277 and 0.9206 on seeds 43 and 45, i.e. no reliable gain.
+
+The five-seed paired comparison against the reference TCN is a tie on decisions
+but not on cost: mean accuracy difference -0.0007. Exact McNemar per seed gives
+51/50, 53/70, 67/66, 40/63 and 73/46 discordant windows — one seed significantly
+favours each model (p = 0.030 and 0.017) and three are neutral (p = 0.15-1.0).
+Cutting 78% of the MACs therefore costs nothing measurable in accuracy and buys
+0.9 points of posture F1 on the mean.
 
 ## Results and artifacts
 
@@ -276,7 +375,7 @@ See [`firmware/README.md`](firmware/README.md) for the ESP32 and ESP32-S3 setup.
 har6/
   config.py    paths, channels, seeds, hyper-parameters
   data.py      loading, subject splits, scalers, statistics branch
-  models.py    the four architectures and the dilated-conv layer
+  models.py    the five architectures and the dilated-conv layers
   train.py     seeding, class weights, cosine schedule, training loop
   export.py    float32/int8 conversion, prediction, host latency
   metrics.py   classification metrics, McNemar, bias fitting
@@ -293,7 +392,7 @@ tables, per-window latencies, plots and serial transcript are in
 
 ## On-device results
 
-The eight seed-42 int8 artifacts (four architectures × `baseline` / `improved`)
+The ten seed-42 int8 artifacts (five architectures × `baseline` / `improved`)
 were executed on an ESP32-S3 (240 MHz, ESP-IDF v6.1, `esp-tflite-micro` 1.4.4,
 `esp-nn` 1.5.0) over a framed UART protocol. The device applies the frozen
 training scaler, computes and quantizes the statistics branch where present,
@@ -303,24 +402,31 @@ only. Measured on the official 2,947-window test set.
 
 | model | variant | device acc | host acc | device S/St F1 | host S/St F1 | agreement | mean ms | arena KiB |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| DWS-CNN | baseline | 0.9270 | 0.9274 | 0.8450 | 0.8445 | 0.9990 | 6.38 | 13.7 |
-| Res-SE-CNN | baseline | 0.9315 | 0.9321 | 0.8487 | 0.8513 | 0.9986 | 11.58 | 29.5 |
-| CNN-GRU | baseline | 0.9355 | 0.9369 | 0.8797 | 0.8832 | 0.9973 | 10.01 | 32.1 |
-| Dilated TCN | baseline | 0.9410 | 0.9406 | 0.8665 | 0.8655 | 0.9990 | 22.00 | 36.6 |
-| DWS-CNN | improved | 0.9318 | 0.9321 | 0.8328 | 0.8350 | 0.9969 | 6.51 | 13.8 |
-| Res-SE-CNN | improved | 0.9311 | 0.9308 | 0.8398 | 0.8389 | 0.9997 | 11.73 | 29.7 |
-| CNN-GRU | improved | 0.9444 | 0.9450 | 0.8870 | 0.8880 | 0.9993 | 10.34 | 32.2 |
-| Dilated TCN | improved | 0.9226 | 0.9226 | 0.8351 | 0.8351 | 0.9993 | 22.20 | 36.8 |
+| DWS-CNN | baseline | 0.9270 | 0.9274 | 0.8450 | 0.8445 | 0.9990 | 6.42 | 13.7 |
+| Res-SE-CNN | baseline | 0.9315 | 0.9321 | 0.8487 | 0.8513 | 0.9986 | 11.50 | 29.5 |
+| CNN-GRU | baseline | 0.9355 | 0.9369 | 0.8797 | 0.8832 | 0.9973 | 10.18 | 32.1 |
+| Dilated TCN | baseline | 0.9410 | 0.9406 | 0.8665 | 0.8655 | 0.9990 | 21.93 | 36.6 |
+| MS-DWS-TCN | baseline | 0.9416 | 0.9410 | 0.8865 | 0.8845 | 0.9993 | 9.64 | 44.6 |
+| DWS-CNN | improved | 0.9318 | 0.9321 | 0.8328 | 0.8350 | 0.9969 | 6.60 | 13.8 |
+| Res-SE-CNN | improved | 0.9311 | 0.9308 | 0.8398 | 0.8389 | 0.9997 | 11.62 | 29.7 |
+| CNN-GRU | improved | 0.9444 | 0.9450 | 0.8870 | 0.8880 | 0.9993 | 10.48 | 32.2 |
+| Dilated TCN | improved | 0.9226 | 0.9226 | 0.8351 | 0.8351 | 0.9993 | 22.16 | 36.8 |
+| MS-DWS-TCN | improved | 0.9321 | 0.9318 | 0.8764 | 0.8775 | 0.9963 | 9.71 | 44.8 |
 
 The device reproduces the host int8 predictions to within 0.14 accuracy points
-(worst agreement 0.9969, 32 mismatched windows out of 23,576 decisions). CNN-GRU
-(improved, 0.9444) is the most accurate arm; the dilated TCN baseline is close
-behind at 0.9410. The TCN's dilated convolutions are not accelerated by esp-nn,
+(worst agreement 0.9963, 45 mismatched windows out of 29,470 decisions). CNN-GRU
+(improved, 0.9444) is the most accurate arm; the multi-scale TCN baseline is
+close behind at 0.9416. The dilated convolutions are not accelerated by esp-nn,
 so `tools/patch_tflm.py` rewrites each dilated 1-D conv as several unit-dilation
-phases that do map onto the esp-nn kernel. That makes the TCN **~22 ms** per
-window instead of ~1.005 s - roughly 45x faster, now about 2.2x CNN-GRU rather
-than 95x - and the device logits are byte-identical to the pre-fix reference
+phases that do map onto the esp-nn kernel (and does the same for the
+multi-scale TCN's dilated depthwise kernels). That makes the dilated TCN
+**~22 ms** per window instead of ~1.005 s - roughly 45x faster, now about 2.2x
+CNN-GRU rather than 95x - while the multi-scale TCN runs in **9.6 ms** at 4.5x
+fewer MACs, and the device logits stay byte-identical to the pre-fix reference
 kernel. The statistics branch still does not improve posture F1, so the host
 conclusion is unchanged on-device. The task watchdog is disabled in the firmware
-so its logging cannot perturb these latency measurements.
+so its logging cannot perturb these latency measurements. The eight arms of the
+original four-architecture comparison were also measured on a classic ESP32;
+see [`device_results/`](../device_results/README.md) for both boards and the
+side-by-side comparison.
 

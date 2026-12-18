@@ -1,8 +1,8 @@
 # HAR6 device firmware
 
-ESP-IDF firmware that runs the eight committed HAR6 int8 models (two variants
-× four architectures, seed 42) on an ESP32-S3 and streams measured predictions
-and per-inference latency back to `python -m har6.device`.
+ESP-IDF firmware that runs the ten committed HAR6 int8 models (two variants
+× five architectures, seed 42) on an ESP32-S3 or classic ESP32 and streams
+measured predictions and per-inference latency back to `python -m har6.device`.
 
 The device does the whole integer pipeline itself: it applies the frozen
 training scaler, quantizes the six-channel signal, computes and quantizes the
@@ -70,7 +70,7 @@ idf.py -B build-esp32 -p COM8 -b 460800 flash
 
 ### Optional experimental models
 
-The canonical firmware embeds the eight checked-in seed-42 models. To embed
+The canonical firmware embeds the ten checked-in seed-42 models. To embed
 additional int8 artifacts, pass semicolon-separated `NAME=PATH` values to the
 component CMake cache variable. Firmware inventory names should match the
 host runner's `<model>_<variant>` names:
@@ -119,9 +119,23 @@ previously reported experimental checkpoints until trained and measured.
   and scatters back.  The padding of a SAME dilated conv is exactly `r`, so the
   split is lossless; measured device logits are byte-identical to the reference
   path while the TCN drops from ~1005 ms to ~22 ms per window.
+* `ms_dws_tcn` needs the same treatment one level down: its dilated convolutions
+  are depthwise, and esp-nn has no dilated depthwise kernel either.
+  `tools/patch_tflm.py` therefore applies the same phase decomposition to
+  `DEPTHWISE_CONV_2D`, reserving the staging area directly behind esp-nn's own
+  scratch so the arena grows by one buffer instead of two.  The patched path is
+  only taken when `dilation_width_factor > 1` and the height dilation is 1, so
+  every unit-dilation depthwise model keeps its original fast path; on-device
+  agreement with the host int8 reference stays at 1.0000.
 * The task watchdog is not started (`CONFIG_ESP_TASK_WDT_INIT=n`).  Even the
   slowest model is now ~22 ms per window, but the watchdog stays disabled so no
   background logging can perturb the invocation being timed.
+* Liveness: the UART receive ring is 64 KiB (a 32-window chunk is 96 KiB, but it
+  streams through the ring as the reader drains it), and every blocking read is
+  bounded (10 s on the device, 180 s plus a bounded unexpected-line count on the
+  host).  Before that, a single dropped byte left both ends waiting for ever
+  with no error.  `INFO` also reports `rst=<esp_reset_reason()>`, so a silent
+  panic cannot be mistaken for a slow run.
 
 ## Protocol
 
@@ -138,11 +152,11 @@ handshake.
 
 | Direction | Message | Meaning |
 |---|---|---|
-| device → host | `READY <board> <n> <heap>` | sent at boot and after each idle timeout |
+| device → host | `READY <board> <n> <heap> rst=<reason>` | sent at boot and after each idle timeout |
 | host → device | `PING` | liveness |
 | device → host | `PONG <board>` | reply |
 | host → device | `I` | request model inventory |
-| device → host | `INFO …`, `MODEL <i> <name> <bytes>` …, `ENDINFO` | inventory |
+| device → host | `INFO … rst=<reason>`, `MODEL <i> <name> <bytes>` …, `ENDINFO` | inventory |
 | host → device | `R <index> <windows> <chunk> <arena_kib>` | run one model |
 | device → host | `SEND` | ready for raw float32 windows |
 | host → device | `chunk` × 128 × 6 `float32` | raw test windows, little-endian |

@@ -1,0 +1,218 @@
+{
+  "model": "ms_dws_tcn",
+  "variant": "baseline",
+  "seed": 44,
+  "precision": "int8",
+  "class_weight": 1.0,
+  "bias": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "train_seconds": 115.74873352050781,
+  "test_metrics": {
+    "accuracy": 0.9250084832032576,
+    "macro_f1": 0.9243178290394932,
+    "static_macro_f1": 0.8562669221147299,
+    "per_class_precision": [
+      0.9978260869565218,
+      0.9094567404426559,
+      0.9094922737306843,
+      0.8909512761020881,
+      0.8546099290780141,
+      0.9907749077490775
+    ],
+    "per_class_recall": [
+      0.9254032258064516,
+      0.9596602972399151,
+      0.9809523809523809,
+      0.7820773930753564,
+      0.9060150375939849,
+      1.0
+    ],
+    "per_class_f1": [
+      0.9602510460251046,
+      0.9338842975206612,
+      0.9438717067583047,
+      0.8329718004338394,
+      0.8795620437956204,
+      0.995366079703429
+    ],
+    "per_class_support": [
+      496,
+      471,
+      420,
+      491,
+      532,
+      537
+    ],
+    "sitting_precision": 0.8909512761020881,
+    "sitting_recall": 0.7820773930753564,
+    "sitting_f1": 0.8329718004338394,
+    "standing_precision": 0.8546099290780141,
+    "standing_recall": 0.9060150375939849,
+    "standing_f1": 0.8795620437956204,
+    "sitting_to_standing": 82,
+    "standing_to_sitting": 47,
+    "confusion_matrix": [
+      [
+        459,
+        15,
+        22,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        452,
+        19,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        7,
+        412,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        20,
+        0,
+        384,
+        82,
+        5
+      ],
+      [
+        0,
+        3,
+        0,
+        47,
+        482,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        537
+      ]
+    ]
+  },
+  "host_latency_ms": {
+    "runs": 100,
+    "mean_ms": 0.021634000149788335,
+    "median_ms": 0.021500003640539944,
+    "p95_ms": 0.021699997887481004,
+    "min_ms": 0.021399995603132993,
+    "max_ms": 0.029999995604157448
+  },
+  "manifest": {
+    "model": "ms_dws_tcn",
+    "variant": "baseline",
+    "seed": 44,
+    "precision": "int8",
+    "size_bytes": 49176,
+    "params": 15190,
+    "macs": 633728,
+    "activation_bytes": 108380.0,
+    "constant_bytes": 15432.0,
+    "arena_estimate_bytes": 123314,
+    "ops": [
+      "CONCATENATION",
+      "CONV_2D",
+      "DEPTHWISE_CONV_2D",
+      "EXPAND_DIMS",
+      "FULLY_CONNECTED",
+      "MEAN",
+      "RESHAPE",
+      "SOFTMAX"
+    ],
+    "conv_dilations": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "depthwise_dilations": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        8
+      ],
+      [
+        1,
+        16
+      ]
+    ],
+    "inputs": [
+      {
+        "name": "serving_default_signal:0",
+        "shape": [
+          1,
+          128,
+          6
+        ],
+        "dtype": "int8",
+        "quantization": [
+          0.0604596808552742,
+          -3
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "name": "StatefulPartitionedCall_1:0",
+        "shape": [
+          1,
+          6
+        ],
+        "dtype": "int8",
+        "quantization": [
+          0.00390625,
+          -128
+        ]
+      }
+    ]
+  }
+}

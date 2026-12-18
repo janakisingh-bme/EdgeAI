@@ -1,0 +1,18 @@
+{
+  "completed_at": "2026-12-16T04:05:28+00:00",
+  "variant": "improved",
+  "model": "ms_dws_tcn",
+  "seed": 43,
+  "class_weight": 1.0,
+  "epochs": 30,
+  "train_seconds": 129.55329728126526,
+  "bias": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "params": 15958
+}

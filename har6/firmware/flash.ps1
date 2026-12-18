@@ -30,7 +30,9 @@ $Required = @(
     (Join-Path $RepoRoot 'har6/results/runs/baseline/cnn_gru/seed42/int8.tflite'),
     (Join-Path $RepoRoot 'har6/results/runs/improved/cnn_gru/seed42/int8.tflite'),
     (Join-Path $RepoRoot 'har6/results/runs/baseline/dilated_tcn/seed42/int8.tflite'),
-    (Join-Path $RepoRoot 'har6/results/runs/improved/dilated_tcn/seed42/int8.tflite')
+    (Join-Path $RepoRoot 'har6/results/runs/improved/dilated_tcn/seed42/int8.tflite'),
+    (Join-Path $RepoRoot 'har6/results/runs/baseline/ms_dws_tcn/seed42/int8.tflite'),
+    (Join-Path $RepoRoot 'har6/results/runs/improved/ms_dws_tcn/seed42/int8.tflite')
 )
 $Missing = @($Required | Where-Object { !(Test-Path $_) })
 if ($Missing.Count -gt 0) {

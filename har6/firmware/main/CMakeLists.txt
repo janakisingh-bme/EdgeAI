@@ -1,4 +1,4 @@
-# Canonical eight int8 artifacts: four architectures, baseline and improved,
+# Ten canonical int8 artifacts: five architectures, baseline and improved,
 # seed 42. Optional NAME=PATH entries can be supplied through the CMake cache
 # (for example, trained experimental candidates) without editing this file.
 # Names must match the device sweep's <model>_<variant> convention.
@@ -11,6 +11,8 @@ set(HAR6_MODEL_PAIRS
     "cnn_gru_improved=${CMAKE_CURRENT_LIST_DIR}/../../results/runs/improved/cnn_gru/seed42/int8.tflite"
     "dilated_tcn_baseline=${CMAKE_CURRENT_LIST_DIR}/../../results/runs/baseline/dilated_tcn/seed42/int8.tflite"
     "dilated_tcn_improved=${CMAKE_CURRENT_LIST_DIR}/../../results/runs/improved/dilated_tcn/seed42/int8.tflite"
+    "ms_dws_tcn_baseline=${CMAKE_CURRENT_LIST_DIR}/../../results/runs/baseline/ms_dws_tcn/seed42/int8.tflite"
+    "ms_dws_tcn_improved=${CMAKE_CURRENT_LIST_DIR}/../../results/runs/improved/ms_dws_tcn/seed42/int8.tflite"
 )
 set(HAR6_EXTRA_MODELS "" CACHE STRING
     "Semicolon-separated extra NAME=PATH int8 model artifacts to embed")

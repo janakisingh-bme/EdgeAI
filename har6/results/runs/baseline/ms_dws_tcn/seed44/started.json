@@ -1,0 +1,8 @@
+{
+  "started_at": "2026-12-16T03:54:35+00:00",
+  "variant": "baseline",
+  "model": "ms_dws_tcn",
+  "seed": 44,
+  "class_weight": 1.0,
+  "epochs": 30
+}
