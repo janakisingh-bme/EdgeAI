@@ -256,13 +256,24 @@ def plot_latency_vs_macs(frame: pd.DataFrame, plots: Path) -> None:
             label=title,
             zorder=3,
         )
+    max_macs = float(frame["macs"].max()) / 1e3
     for row in frame.itertuples():
+        if row.variant != "baseline":
+            continue
+        x = row.macs / 1e3
+        y = row.latency_mean_ms_esp32
+        offset = (5, 3)
+        ha = "left"
+        if row.model == "ms_dws_tcn" or x > max_macs * 0.5:
+            offset = (-5, 3)
+            ha = "right"
         ax.annotate(
             row.label,
-            (row.macs / 1e3, row.latency_mean_ms_esp32),
-            xytext=(4, 4),
+            (x, y),
+            xytext=offset,
             textcoords="offset points",
-            fontsize=6.5,
+            ha=ha,
+            fontsize=7,
             color="#333333",
         )
     ax.set_xscale("log")
@@ -271,6 +282,7 @@ def plot_latency_vs_macs(frame: pd.DataFrame, plots: Path) -> None:
     ax.set_ylabel("mean Invoke() latency (ms, log scale)")
     ax.grid(which="both", alpha=0.25)
     ax.legend(frameon=False)
+    ax.margins(x=0.10, y=0.08)
     fig.tight_layout()
     fig.savefig(plots / "board_latency_vs_macs.png", dpi=180)
     plt.close(fig)

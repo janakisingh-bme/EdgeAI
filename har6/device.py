@@ -399,12 +399,20 @@ def _plot_results(frame: pd.DataFrame, latency_map: dict, out_dir: Path) -> None
     plots.mkdir(parents=True, exist_ok=True)
     labels = _short_labels(frame.to_dict("records"))
     colors = [COLORS[v] for v in frame["variant"]]
+    info_path = out_dir / "device_info.json"
+    board = "device"
+    if info_path.exists():
+        board_id = json.loads(info_path.read_text(encoding="utf-8")).get("board", "")
+        board = {"esp32": "ESP32", "esp32s3": "ESP32-S3"}.get(
+            board_id, board_id.upper() or "device"
+        )
+    windows = int(frame["n_windows"].iloc[0]) if len(frame) else 0
 
     fig, ax = plt.subplots(figsize=(11, 4.8))
     ax.bar(labels, frame["device_accuracy"], color=colors, width=0.68)
     ax.set_ylabel("Accuracy")
     ax.set_ylim(0.85, 1.0)
-    ax.set_title("HAR6 int8 accuracy on the ESP32-S3 (2,947 test windows)")
+    ax.set_title(f"HAR6 int8 accuracy on the {board} ({windows:,} test windows)")
     ax.grid(axis="y", alpha=0.3)
     fig.tight_layout()
     fig.savefig(plots / "device_accuracy.png", dpi=180)

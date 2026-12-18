@@ -103,8 +103,8 @@ on-device path before adoption. In particular, residuals introduce `ADD`
 operators: the current firmware resolver already registers `AddAdd()`, but
 that registration alone does not establish that the candidate flatbuffer
 allocates and invokes successfully on the target. The existing on-device
-benchmark artifacts cover the ten committed baseline/improved models on
-ESP32-S3 and the original eight on classic ESP32; see
+benchmark artifacts cover all ten committed baseline/improved models on both
+ESP32-S3 and classic ESP32; see
 [`device_results/`](../device_results/README.md).
 
 ## Improvement under test
@@ -425,8 +425,8 @@ CNN-GRU rather than 95x - while the multi-scale TCN runs in **9.6 ms** at 4.5x
 fewer MACs, and the device logits stay byte-identical to the pre-fix reference
 kernel. The statistics branch still does not improve posture F1, so the host
 conclusion is unchanged on-device. The task watchdog is disabled in the firmware
-so its logging cannot perturb these latency measurements. The eight arms of the
-original four-architecture comparison were also measured on a classic ESP32;
-see [`device_results/`](../device_results/README.md) for both boards and the
+so its logging cannot perturb these latency measurements. All ten arms were
+also measured on a classic ESP32; see
+[`device_results/`](../device_results/README.md) for both boards and the
 side-by-side comparison.
 

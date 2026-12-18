@@ -12,7 +12,7 @@ Both columns are measured on real hardware from the same committed int8 artifact
 | Framework | ESP-IDF v6.1, esp-tflite-micro 1.4.4, esp-nn 1.5.0 | ESP-IDF v6.1, esp-tflite-micro 1.4.4, esp-nn 1.5.0 |
 | Chunk / arena | 8 windows, 64 KiB | 32 windows, manifest headroom |
 
-8 arms (4 architectures x baseline / improved), 482.4 KiB of int8 flatbuffers in total. Both boards were evaluated on the same seed-42 artifacts from `har6/results/`.
+10 arms (5 architectures x baseline / improved), 579.2 KiB of int8 flatbuffers in total. Both boards were evaluated on the same seed-42 artifacts from `har6/results/`.
 
 ## Per-arm results
 
@@ -26,14 +26,16 @@ Both columns are measured on real hardware from the same committed int8 artifact
 | CNN-GRU (stats) | 25,222 | 202k | 93.1 | 0.9444 | 0.9444 | +0.0000 | 0.8870 | 0.8870 | 37.61 | 10.48 | 3.59x | 0.9993 |
 | Dilated TCN | 25,222 | 2865k | 64.2 | 0.9410 | 0.9410 | +0.0000 | 0.8665 | 0.8665 | 168.67 | 21.93 | 7.69x | 0.9990 |
 | Dilated TCN (stats) | 25,990 | 2865k | 65.2 | 0.9226 | 0.9226 | +0.0000 | 0.8351 | 0.8351 | 169.11 | 22.16 | 7.63x | 0.9993 |
+| MS-DWS-TCN | 15,190 | 634k | 47.8 | 0.9416 | 0.9416 | +0.0000 | 0.8865 | 0.8865 | 49.24 | 9.64 | 5.11x | 0.9993 |
+| MS-DWS-TCN (stats) | 15,958 | 634k | 49.0 | 0.9321 | 0.9321 | +0.0000 | 0.8764 | 0.8764 | 49.24 | 9.71 | 5.07x | 0.9963 |
 
 ## Measured deltas
 
-* **Latency:** mean 71.64 ms on ESP32 against 12.61 ms on ESP32-S3 across the 8 arms, i.e. 3.42x to 7.69x slower per arm (geometric mean 4.67x).
+* **Latency:** mean 67.16 ms on ESP32 against 12.02 ms on ESP32-S3 across the 10 arms, i.e. 3.42x to 7.69x slower per arm (geometric mean 4.75x).
 * **Accuracy:** device accuracy is identical on both boards for every arm (max |delta| = 0.00 points), as is SITTING/STANDING macro F1 (max |delta| = 0.00 points); the accuracy ranking has Spearman rho = 1.000.
-* **Same decisions, not just the same score:** the returned int8 logits are byte-identical on both boards for all 8 arms (23,576 windows), so the accuracy equality is exact and the only difference is latency.
-* **Best baseline arm:** Dilated TCN on ESP32 (0.9410) and Dilated TCN on ESP32-S3 (0.9410).
-* **Parity with the host:** the worst device-vs-host prediction agreement across both boards is 0.9969.
+* **Same decisions, not just the same score:** the returned int8 logits are byte-identical on both boards for all 10 arms (29,470 windows), so the accuracy equality is exact and the only difference is latency.
+* **Best baseline arm:** MS-DWS-TCN on ESP32 (0.9416) and MS-DWS-TCN on ESP32-S3 (0.9416).
+* **Parity with the host:** the worst device-vs-host prediction agreement across both boards is 0.9963.
 * **Arena:** the ESP32 was given a fixed 64 KiB request and the ESP32-S3 the manifest estimate plus headroom; the recorded `arena_used_bytes` is the TFLM planner's real peak, not the request.
 
 ## Figures

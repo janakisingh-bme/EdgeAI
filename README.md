@@ -20,10 +20,9 @@ matches the host int8 reference to within 0.14 points. A build-time TFLM patch
 decomposes dilated convolutions into esp-nn-accelerated unit-dilation phases,
 bringing the dilated TCN from ~1.005 s to ~22 ms per window without changing a
 single device logit and applying the same treatment to the multi-scale TCN's
-dilated depthwise kernels. The eight arms of the original four-architecture
-comparison were also measured on a classic ESP32: the int8 logits are
-byte-identical to the ESP32-S3's on all 23,576 windows, at 3.4-7.7x the latency.
-Those measured device results are in
+dilated depthwise kernels. All ten arms were also measured on a classic ESP32:
+the int8 logits are byte-identical to the ESP32-S3's on all 29,470 windows, at
+3.4-7.7x the latency. Those measured device results are in
 [`device_results/`](device_results/README.md).
 
 ## Dataset and input
