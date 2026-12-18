@@ -22,14 +22,16 @@ Firmware reports `INFO esp32 idf=v6.1 models=10 heap=310160 psram=0 rst=1`.
 | Res-SE-CNN | baseline | 0.9315 | 0.9321 | 0.8487 | 0.8513 | 0.8294 | 0.8680 | 0.9986 | 58.006 | 57.941 | 58.482 | 21.2 |
 | CNN-GRU | baseline | 0.9355 | 0.9369 | 0.8797 | 0.8832 | 0.8663 | 0.8932 | 0.9973 | 36.424 | 36.410 | 36.544 | 32.1 |
 | Dilated TCN | baseline | 0.9410 | 0.9406 | 0.8665 | 0.8655 | 0.8504 | 0.8827 | 0.9990 | 168.672 | 168.594 | 169.273 | 28.4 |
+| MS-DWS-TCN | baseline | 0.9416 | 0.9410 | 0.8865 | 0.8845 | 0.8776 | 0.8954 | 0.9993 | 49.241 | 49.143 | 49.948 | 36.2 |
 | DWS-CNN | improved | 0.9318 | 0.9321 | 0.8328 | 0.8350 | 0.8161 | 0.8495 | 0.9969 | 22.618 | 22.536 | 23.197 | 13.4 |
 | Res-SE-CNN | improved | 0.9311 | 0.9308 | 0.8398 | 0.8389 | 0.8225 | 0.8571 | 0.9997 | 58.392 | 58.332 | 58.853 | 21.3 |
 | CNN-GRU | improved | 0.9444 | 0.9450 | 0.8870 | 0.8880 | 0.8758 | 0.8982 | 0.9993 | 37.611 | 37.605 | 37.670 | 32.2 |
 | Dilated TCN | improved | 0.9226 | 0.9226 | 0.8351 | 0.8351 | 0.8266 | 0.8437 | 0.9993 | 169.114 | 169.044 | 169.613 | 28.6 |
+| MS-DWS-TCN | improved | 0.9321 | 0.9318 | 0.8764 | 0.8775 | 0.8615 | 0.8913 | 0.9963 | 49.241 | 49.133 | 50.005 | 36.4 |
 
 ## Integrity checks
 
-* Minimum device/host prediction agreement: **0.996946** (32 mismatched windows in total).
+* Minimum device/host prediction agreement: **0.996267** (45 mismatched windows in total).
 * Every chunk carried an FNV-1a checksum and the host aborted on any
   mismatch; the run completed with all checks passing.
 * Arena figures are `interpreter->arena_used_bytes()` after `AllocateTensors()`, requested with headroom.

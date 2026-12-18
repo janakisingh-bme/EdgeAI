@@ -3,9 +3,9 @@
 Measured on real hardware, not simulated and not copied from the host. This
 directory holds the device-side counterpart to the host benchmark in
 [`har6/results/`](../har6/results/SUMMARY.md): the same seed-42 int8 artifacts
-executed by TensorFlow Lite Micro on an ESP32-S3 (all ten arms) and on a classic
-ESP32 (the eight arms of the original four-architecture comparison), with every
-prediction and every inference latency produced by the microcontroller.
+executed by TensorFlow Lite Micro on an ESP32-S3 and on a classic ESP32 (all
+ten arms on both boards), with every prediction and every inference latency
+produced by the microcontroller.
 
 The host benchmark is a five-seed study. The device run is a single seed (42)
 because running all five seeds on hardware is a deployment check, not a
@@ -56,19 +56,25 @@ fraction of the 2,947 windows where the device and host int8 predictions match.
 
 ## Classic ESP32 results
 
-The same eight seed-42 int8 artifacts of the original four-architecture
-comparison (DWS-CNN, Res-SE-CNN, CNN-GRU, dilated TCN × baseline / improved)
-were executed on a classic ESP32 (`ESP32-D0WD-V3 rev v3.1`, 4 MB flash) on COM11
-with `--board esp32 --chunk 8 --arena-kib 64`. All eight arms completed the full
+The same ten seed-42 int8 artifacts (DWS-CNN, Res-SE-CNN, CNN-GRU, dilated TCN
+and MS-DWS-TCN × baseline / improved) were executed on a classic ESP32
+(`ESP32-D0WD-V3 rev v3.1`, 4 MB flash) with
+`--board esp32 --chunk 8 --arena-kib 64`. All ten arms completed the full
 2,947-window test set; per-arm numbers are in
 [`esp32/device_results.csv`](esp32/device_results.csv),
 [`esp32/SUMMARY.md`](esp32/SUMMARY.md) and
-[`comparison.md`](comparison.md). Mean `Invoke()` latency was **71.64 ms** on
-ESP32 vs **12.61 ms** on ESP32-S3 (3.42–7.69× slower per arm, geometric mean
-4.67×). The returned int8 logits are **byte-identical** between the two boards
-on all 23,576 arm-windows, so accuracy and posture F1 match exactly. MS-DWS-TCN
-was excluded from the ESP32 run to keep the two-board comparison on the same
-eight arms; its ESP32-S3 results remain in the table above.
+[`comparison.md`](comparison.md). Mean `Invoke()` latency was **67.16 ms**
+across the ten arms on ESP32 vs **12.02 ms** on ESP32-S3 (3.42–7.69× slower per
+arm, geometric mean 4.75×); MS-DWS-TCN runs in **49.24 ms** on ESP32 against
+9.64–9.71 ms on ESP32-S3. The returned int8 logits are **byte-identical**
+between the two boards on all 29,470 arm-windows, so accuracy and posture F1
+match exactly.
+
+The original eight arms are the saved results from the earlier ESP32
+benchmark; the two MS-DWS-TCN arms were measured on a separate ESP32-D0WD-V3
+board (same chip revision, 240 MHz, and ESP-IDF/TFLM build) running the
+10-model firmware with the same protocol. `compare_boards.py` checks the
+`.tflite` SHA-256 and parameter/MAC counts on every shared arm.
 
 ## What the device run shows
 
@@ -123,10 +129,8 @@ eight arms; its ESP32-S3 results remain in the table above.
 # measured peak is only 36.6 KiB), so the stored rows used 160 KiB there.
 python -m har6.device --port <port> --board esp32s3 --chunk 32 --arena-kib 160
 
-# Classic ESP32: the eight arms of the original four-architecture comparison
-# (4 architectures x baseline / improved; about 25 minutes; 4 MB flash)
-python -m har6.device --port <port> --board esp32 --chunk 8 --arena-kib 64 `
-  --models dws_cnn,res_se_cnn,cnn_gru,dilated_tcn
+# Full ten-model run on the classic ESP32 (about 40 minutes; 4 MB flash)
+python -m har6.device --port <port> --board esp32 --chunk 8 --arena-kib 64
 
 # Resume: reuse models already on disk, run only what is missing
 python -m har6.device --port <port> --board esp32 --chunk 8 --arena-kib 64 --skip-existing
