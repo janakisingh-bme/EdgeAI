@@ -17,6 +17,7 @@
 #include "esp_chip_info.h"
 #include "esp_heap_caps.h"
 #include "esp_idf_version.h"
+#include "esp_system.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -37,7 +38,7 @@ constexpr int kChannels = 6;
 constexpr int kWindowFloats = kWindowSamples * kChannels;
 constexpr int kMaxChunk = 64;
 
-// 22 distinct operators across the eight models; leave headroom.
+// 22 distinct operators across the ten models; leave headroom.
 tflite::MicroMutableOpResolver<32> g_resolver;
 
 bool register_ops() {
@@ -90,7 +91,9 @@ void uart_init() {
   config.stop_bits = UART_STOP_BITS_1;
   config.flow_ctrl = UART_HW_FLOWCTRL_DISABLE;
   config.source_clk = UART_SCLK_DEFAULT;
-  ESP_ERROR_CHECK(uart_driver_install(kUart, 16384, 8192, 0, nullptr, 0));
+  // RX ring covers a whole maximum-size chunk (64 windows x 128 x 6 floats =
+  // 48 KiB), so a host that writes a chunk in one go cannot overrun it.
+  ESP_ERROR_CHECK(uart_driver_install(kUart, 64 * 1024, 8192, 0, nullptr, 0));
   ESP_ERROR_CHECK(uart_param_config(kUart, &config));
   // With CONFIG_ESP_CONSOLE_NONE the IDF never routes UART0 to its default
   // pads, so the protocol must do it explicitly or the app talks to nothing.
@@ -147,7 +150,10 @@ int read_line(char* out, int capacity, int timeout_ms) {
 bool read_exact(void* destination, size_t length) {
   auto* p = static_cast<uint8_t*>(destination);
   while (length > 0) {
-    int got = uart_read_bytes(kUart, p, length, portMAX_DELAY);
+    // Bounded instead of portMAX_DELAY: if the host disappears or a byte was
+    // dropped, report a short read so the host sees an error instead of both
+    // ends waiting for ever.  A chunk transfer takes ~0.3 s at 921600 baud.
+    int got = uart_read_bytes(kUart, p, length, pdMS_TO_TICKS(10000));
     if (got <= 0) {
       return false;
     }
@@ -367,10 +373,11 @@ bool run_model(int index, int windows, int chunk, int arena_kib,
 }
 
 void send_info() {
-  sendf("INFO %s idf=%s models=%d heap=%u psram=%u\n", board_name(),
+  sendf("INFO %s idf=%s models=%d heap=%u psram=%u rst=%d\n", board_name(),
         esp_get_idf_version(), kNumModels,
         static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_INTERNAL)),
-        static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_SPIRAM)));
+        static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_SPIRAM)),
+        static_cast<int>(esp_reset_reason()));
   for (int i = 0; i < kNumModels; ++i) {
     sendf("MODEL %d %s %u\n", i, kModelBlobs[i].name, kModelBlobs[i].length);
   }
@@ -399,8 +406,9 @@ extern "C" void app_main(void) {
   bool ops_ok = register_ops();
 
   while (true) {
-    sendf("READY %s %d %u\n", board_name(), kNumModels,
-          static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_INTERNAL)));
+    sendf("READY %s %d %u rst=%d\n", board_name(), kNumModels,
+          static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_INTERNAL)),
+          static_cast<int>(esp_reset_reason()));
 
     char line[160];
     int length = read_line(line, sizeof(line), 1500);

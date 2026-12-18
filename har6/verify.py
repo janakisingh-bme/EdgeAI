@@ -94,6 +94,7 @@ def parse_flatbuffer(model_bytes: bytes) -> dict:
     subgraph = model.Subgraphs(0)
     ops: list[str] = []
     conv_dilations: list[tuple[int, int]] = []
+    depthwise_dilations: list[tuple[int, int]] = []
     tensor_bytes = 0.0
     constant_bytes = 0.0
     activation_bytes = 0.0
@@ -125,11 +126,20 @@ def parse_flatbuffer(model_bytes: bytes) -> dict:
                 conv_dilations.append(
                     (int(conv.DilationHFactor()), int(conv.DilationWFactor()))
                 )
+        elif code == schema.BuiltinOperator.DEPTHWISE_CONV_2D:
+            options = op.BuiltinOptions()
+            if options is not None:
+                dw = schema.DepthwiseConv2DOptions()
+                dw.Init(options.Bytes, options.Pos)
+                depthwise_dilations.append(
+                    (int(dw.DilationHFactor()), int(dw.DilationWFactor()))
+                )
 
     return {
         "ops": sorted(set(ops)),
         "op_sequence": ops,
         "conv_dilations": conv_dilations,
+        "depthwise_dilations": depthwise_dilations,
         "tensor_bytes": tensor_bytes,
         "constant_bytes": constant_bytes,
         "activation_bytes": activation_bytes,
@@ -162,6 +172,7 @@ def describe_model(
         "arena_estimate_bytes": parsed["arena_estimate_bytes"],
         "ops": parsed["ops"],
         "conv_dilations": parsed["conv_dilations"],
+        "depthwise_dilations": parsed["depthwise_dilations"],
         "inputs": summary["inputs"],
         "outputs": summary["outputs"],
     }
@@ -200,6 +211,32 @@ def verify_tcn(desc: dict) -> None:
         desc["macs"] > 0,
         "TCN MACs were not computed from the flatbuffer",
     )
+
+
+def verify_ms_dws_tcn(desc: dict) -> None:
+    """Multi-scale dilated depthwise-separable TCN gate."""
+    dw = desc.get("depthwise_dilations", [])
+    _assert(dw, f"{desc['model']} has no DEPTHWISE_CONV_2D ops")
+    heights = {h for h, _ in dw}
+    widths = {w for _, w in dw}
+    _assert(heights == {1}, f"depthwise dilation must be on W, got heights {heights}")
+    _assert(
+        {2, 4}.issubset(widths),
+        f"{desc['model']} missing time-axis depthwise dilations, got widths {widths}",
+    )
+    # Stem and pointwise convs stay at unit dilation.
+    bad = [pair for pair in desc["conv_dilations"] if pair != (1, 1)]
+    _assert(not bad, f"{desc['model']} has unexpected CONV_2D dilations: {bad}")
+    _assert(
+        "DEPTHWISE_CONV_2D" in desc["ops"] and "CONV_2D" in desc["ops"],
+        f"{desc['model']} missing depthwise/pointwise conv ops: {desc['ops']}",
+    )
+    _assert(
+        "SPACE_TO_BATCH_ND" not in desc["ops"]
+        and "BATCH_TO_SPACE_ND" not in desc["ops"],
+        "multi-scale TCN must not use space-to-batch",
+    )
+    _assert(desc["macs"] > 0, "multi-scale TCN MACs were not computed")
 
 
 def verify_int8(desc: dict) -> None:
@@ -241,6 +278,8 @@ def verify_model(
     verify_common(desc)
     if model_name == "dilated_tcn":
         verify_tcn(desc)
+    elif model_name == "ms_dws_tcn":
+        verify_ms_dws_tcn(desc)
     else:
         verify_no_dilation(desc)
     if precision == "int8":

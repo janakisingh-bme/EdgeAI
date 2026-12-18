@@ -29,6 +29,7 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import sys
 import time
 from dataclasses import dataclass
@@ -51,6 +52,7 @@ DISPLAY = {
     "dilated_tcn": "Dilated TCN",
     "dws_cnn_residual": "DWS-CNN residual",
     "dws_cnn_linear_bottleneck": "DWS-CNN linear bottleneck",
+    "ms_dws_tcn": "MS-DWS-TCN",
 }
 
 COLORS = {
@@ -194,13 +196,16 @@ class Device:
         self.serial.timeout = timeout
         raw = self.serial.readline()
         if not raw:
-            raise TimeoutError("device did not answer")
+            raise TimeoutError(
+                f"device did not answer; last lines: {self.log[-4:]}"
+            )
         text = raw.decode("utf-8", "replace").strip()
         if text:
             self.log.append(text)
         return text
 
-    def expect(self, prefix: str, timeout: float = 180.0) -> str:
+    def expect(self, prefix: str, timeout: float = 180.0, limit: int = 512) -> str:
+        skipped = 0
         while True:
             line = self.read_line(timeout)
             if line.startswith(prefix):
@@ -209,6 +214,16 @@ class Device:
                 raise RuntimeError(f"device error: {line}")
             if line.startswith("READY") or line.startswith("INFO"):
                 continue
+            # Anything else is either TFLM's DebugLog output or the boot ROM
+            # talking at 115200 baud after a reset.  A reset leaves the protocol
+            # with nothing to complete, so fail loudly instead of reading boot
+            # noise for ever.
+            skipped += 1
+            if skipped > limit:
+                raise RuntimeError(
+                    f"device stopped speaking the protocol while waiting for "
+                    f"{prefix}; last lines: {self.log[-6:]}"
+                )
 
     def read_exact(self, length: int) -> bytes:
         buffer = bytearray()
@@ -225,7 +240,6 @@ class Device:
     def handshake(self, attempts: int = 40) -> None:
         for _ in range(attempts):
             self.serial.write(b"PING\n")
-            self.serial.flush()
             try:
                 line = self.read_line(timeout=2)
             except TimeoutError:
@@ -237,7 +251,6 @@ class Device:
 
     def _read_info(self) -> None:
         self.serial.write(b"I\n")
-        self.serial.flush()
         info_line = None
         while True:
             line = self.read_line(timeout=10)
@@ -270,20 +283,24 @@ class Device:
         self.serial.write(
             f"R {index} {total} {chunk} {arena_kib}\n".encode()
         )
-        self.serial.flush()
+        # No flush() anywhere in this class: pyserial's flush is
+        # FlushFileBuffers on Windows, which has no timeout and therefore hangs
+        # for ever if the board has reset underneath the transfer.  The write
+        # itself is bounded by write_timeout and the reads by their timeouts.
         self.expect("SEND")
 
         logits = np.empty((total, 6), dtype=np.int8)
         latency = np.empty(total, dtype=np.uint32)
+        progress = os.environ.get("HAR6_DEVICE_PROGRESS") == "1"
 
         for start in range(0, total, chunk):
             count = min(chunk, total - start)
+            if progress:
+                print(f"    window {start}/{total}", flush=True)
             payload = np.ascontiguousarray(
                 windows[start : start + count], dtype=np.float32
             ).tobytes()
             self.serial.write(payload)
-            self.serial.flush()
-
             checksum_line = self.expect("CHK")
             expected = int(checksum_line.split()[1], 16)
             actual = fnv1a(payload)

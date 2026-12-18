@@ -48,6 +48,22 @@ def test_int8_is_smaller_than_float32(tcn_bytes):
     assert len(tcn_bytes["int8"]) < len(tcn_bytes["float32"])
 
 
+def test_ms_dws_tcn_dilates_only_the_depthwise_time_axis():
+    model = models.build_model("ms_dws_tcn", use_stats=False)
+    blob = export.convert_float32(train.make_inference_model(model))
+    desc = verify.verify_model(blob, "ms_dws_tcn", "float32")
+    assert desc["depthwise_dilations"]
+    assert {h for h, _ in desc["depthwise_dilations"]} == {1}
+    assert {2, 4, 8, 16}.issubset(
+        {w for _, w in desc["depthwise_dilations"]}
+    )
+    # Every dense convolution is a unit-dilation stem or 1x1 pointwise.
+    assert all(pair == (1, 1) for pair in desc["conv_dilations"])
+    assert "SPACE_TO_BATCH_ND" not in desc["ops"]
+    assert "BATCH_TO_SPACE_ND" not in desc["ops"]
+    assert desc["macs"] > 0
+
+
 def test_dense_models_have_no_dilation():
     model = models.build_model("dws_cnn", use_stats=False)
     blob = export.convert_float32(train.make_inference_model(model))

@@ -254,7 +254,7 @@ def cmd_sweep(args: argparse.Namespace) -> int:
         writer.writeheader()
         writer.writerows(rows)
 
-    # Aggregate by weight across the four architectures.
+    # Aggregate by weight across the architectures.
     weights = sorted({row["weight"] for row in rows})
     agg = {}
     for weight in weights:
@@ -315,7 +315,13 @@ def _fit_biases(
     bias = {}
     bias_details = {}
     for model_name in config.MODEL_NAMES:
-        logits = np.load(logits_dir / f"{model_name}_{weight:.1f}.npy")
+        logits_path = logits_dir / f"{model_name}_{weight:.1f}.npy"
+        if not logits_path.exists():
+            # A model added after the last sweep has no validation logits; keep
+            # its bias at zero rather than failing the refit.
+            bias[model_name] = [0.0] * config.NUM_CLASSES
+            continue
+        logits = np.load(logits_path)
         fitted, cv = metrics.fit_bias_cv(
             logits, y_val, groups, classes=config.BIAS_CLASSES
         )
@@ -810,6 +816,7 @@ def _make_plots(df, summary) -> None:
         "res_se_cnn": "Res-SE-CNN",
         "cnn_gru": "CNN-GRU",
         "dilated_tcn": "Dilated TCN",
+        "ms_dws_tcn": "MS-DWS-TCN",
     }
 
     int8 = summary[summary["precision"] == "int8"]
@@ -900,7 +907,8 @@ def _make_plots(df, summary) -> None:
     plt.close(fig)
 
     # Seed-42 confusion matrices for int8.
-    fig, axes = plt.subplots(2, 4, figsize=(12, 5.6))
+    n_models = len(config.MODEL_NAMES)
+    fig, axes = plt.subplots(2, n_models, figsize=(3.0 * n_models, 5.6), squeeze=False)
     for row, variant in enumerate(("baseline", "improved")):
         for col, model_name in enumerate(config.MODEL_NAMES):
             path = (
@@ -991,6 +999,8 @@ def _write_summary_markdown(summary, comparison=None, mcnemar_df=None) -> None:
                 f"{'accepted' if cv.get('accepted') else 'rejected'} "
                 f"({cv.get('mean_holdout_gain', 0.0):+.4f})"
             )
+        elif bias_details:
+            bias_bits.append(f"{model_name} not gated (no validation logits)")
     lines = [
         "# HAR6 host results",
         "",

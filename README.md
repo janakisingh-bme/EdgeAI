@@ -7,17 +7,23 @@ exports, with particular attention to distinguishing **SITTING** from
 **STANDING** and model size for TinyML deployment.
 
 A separate, self-contained six-channel benchmark lives in **[`har6/`](har6/README.md)**.
-It compares four architectures (depthwise-separable CNN, Res-SE-CNN, CNN-GRU and
-a dilated TCN) over five seeds with verified int8 exports, and reports a
-negative result: the best SITTING/STANDING macro F1 comes from the plain
-CNN-GRU baseline (0.880 ± 0.014, 93.6% accuracy, 92 KiB int8), and none of the
-three candidate improvements tested there survives subject-disjoint evaluation.
-The headline table is in [`har6/results/SUMMARY.md`](har6/results/SUMMARY.md).
-The same eight seed-42 int8 models were also executed on an ESP32-S3; device
-accuracy matches the host int8 reference to within 0.14 points. A build-time
-TFLM patch decomposes the dilated TCN's convolutions into esp-nn-accelerated
-unit-dilation phases, bringing it from ~1.005 s to ~22 ms per window without
-changing a single device logit. Those measured device results are in
+It compares five architectures (depthwise-separable CNN, Res-SE-CNN, CNN-GRU, a
+dilated TCN and a multi-scale dilated depthwise-separable TCN) over five seeds
+with verified int8 exports. The best SITTING/STANDING macro F1 comes from the
+plain CNN-GRU baseline (0.880 ± 0.014, 93.6% accuracy, 92 KiB int8). The
+multi-scale TCN matches the dilated TCN's accuracy (0.9281 vs 0.9288) and beats
+its posture F1 (0.8556 vs 0.8468) at 4.5x fewer MACs (634k vs 2.86M); on the
+ESP32-S3 it runs in 9.6 ms instead of 22 ms. The headline table is in
+[`har6/results/SUMMARY.md`](har6/results/SUMMARY.md).
+The ten seed-42 int8 models were also executed on an ESP32-S3; device accuracy
+matches the host int8 reference to within 0.14 points. A build-time TFLM patch
+decomposes dilated convolutions into esp-nn-accelerated unit-dilation phases,
+bringing the dilated TCN from ~1.005 s to ~22 ms per window without changing a
+single device logit and applying the same treatment to the multi-scale TCN's
+dilated depthwise kernels. The eight arms of the original four-architecture
+comparison were also measured on a classic ESP32: the int8 logits are
+byte-identical to the ESP32-S3's on all 23,576 windows, at 3.4-7.7x the latency.
+Those measured device results are in
 [`device_results/`](device_results/README.md).
 
 ## Dataset and input
