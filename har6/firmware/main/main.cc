@@ -2,9 +2,10 @@
 //
 // The host streams raw test windows over UART0.  The device applies the frozen
 // training scaler, quantizes the signal and the 12-value statistics branch,
-// runs the int8 model, and streams back the six output logits plus the
-// per-inference latency.  Accuracy is therefore measured from device
-// predictions, not copied from the host.
+// runs the int8 model, and streams back the six output logits plus three
+// per-window timings: scaler + signal quantization, statistics computation +
+// quantization, and the model invocation itself.  Accuracy is therefore
+// measured from device predictions, not copied from the host.
 
 #include <cmath>
 #include <cstdarg>
@@ -31,8 +32,12 @@
 
 namespace {
 
+#ifndef HAR6_BAUD
+#define HAR6_BAUD 921600
+#endif
+
 constexpr uart_port_t kUart = UART_NUM_0;
-constexpr int kBaud = 921600;
+constexpr int kBaud = HAR6_BAUD;
 constexpr int kWindowSamples = 128;
 constexpr int kChannels = 6;
 constexpr int kWindowFloats = kWindowSamples * kChannels;
@@ -148,19 +153,17 @@ int read_line(char* out, int capacity, int timeout_ms) {
 }
 
 bool read_exact(void* destination, size_t length) {
-  auto* p = static_cast<uint8_t*>(destination);
-  while (length > 0) {
-    // Bounded instead of portMAX_DELAY: if the host disappears or a byte was
-    // dropped, report a short read so the host sees an error instead of both
-    // ends waiting for ever.  A chunk transfer takes ~0.3 s at 921600 baud.
-    int got = uart_read_bytes(kUart, p, length, pdMS_TO_TICKS(10000));
-    if (got <= 0) {
-      return false;
-    }
-    p += got;
-    length -= static_cast<size_t>(got);
-  }
-  return true;
+  // uart_read_bytes already loops until it has the full requested length or
+  // its inactivity timeout expires; any shorter return means the link dropped
+  // bytes.  Scale the timeout with the wire time of the transfer, plus two
+  // seconds of slack, instead of waiting a fixed five seconds per failed
+  // chunk: a corrupt serial link can then be retried or reset quickly.
+  uint32_t timeout_ms =
+      static_cast<uint32_t>((length * 10u * 1000u) / static_cast<uint32_t>(kBaud)) +
+      2000u;
+  int got = uart_read_bytes(kUart, destination, static_cast<uint32_t>(length),
+                            pdMS_TO_TICKS(timeout_ms));
+  return got == static_cast<int>(length);
 }
 
 uint32_t fnv1a(const uint8_t* data, size_t length) {
@@ -276,10 +279,14 @@ bool run_model(int index, int windows, int chunk, int arena_kib,
   result->arena_used = static_cast<int>(interpreter->arena_used_bytes());
 
   int8_t logits[kMaxChunk * 6];
+  uint32_t signal_us[kMaxChunk];
+  uint32_t stats_us[kMaxChunk];
   uint32_t latency[kMaxChunk];
   int64_t start_us = esp_timer_get_time();
   int processed = 0;
   bool ok = true;
+  int short_read_retries = 0;
+  int checksum_retries = 0;
 
   while (processed < windows) {
     int count = windows - processed;
@@ -287,16 +294,45 @@ bool run_model(int index, int windows, int chunk, int arena_kib,
       count = chunk;
     }
     size_t bytes = static_cast<size_t>(count) * kWindowFloats * sizeof(float);
-    if (!read_exact(raw, bytes)) {
-      sendf("ERR short_read\n");
-      ok = false;
-      break;
+    // Each chunk starts with the little-endian FNV-1a digest the host expects
+    // for the payload.  Checking it on the device lets a corrupted chunk be
+    // NAKed and resent without restarting the whole model; the host still
+    // rechecks the returned digest as a second guard.
+    uint32_t expected_checksum = 0;
+    if (!read_exact(&expected_checksum, sizeof(expected_checksum)) ||
+        !read_exact(raw, bytes)) {
+      // Discard the partial chunk before telling the host so the start of the
+      // retransmission cannot be flushed away.  The host resends the same
+      // chunk on NAK; only a persistent link failure ends the model.
+      uart_flush_input(kUart);
+      if (++short_read_retries > 10) {
+        sendf("ERR short_read\n");
+        ok = false;
+        break;
+      }
+      sendf("NAK short_read %d\n", short_read_retries);
+      continue;
     }
+    short_read_retries = 0;
     uint32_t checksum = fnv1a(reinterpret_cast<const uint8_t*>(raw), bytes);
+    if (checksum != expected_checksum) {
+      uart_flush_input(kUart);
+      if (++checksum_retries > 10) {
+        sendf("ERR checksum_mismatch\n");
+        ok = false;
+        break;
+      }
+      sendf("NAK checksum %d\n", checksum_retries);
+      continue;
+    }
+    checksum_retries = 0;
     sendf("CHK %08x\n", static_cast<unsigned>(checksum));
 
     for (int w = 0; w < count; ++w) {
       const float* window = raw + static_cast<size_t>(w) * kWindowFloats;
+
+      // Scaler application + signal quantization only.
+      int64_t signal_start = esp_timer_get_time();
       int8_t* signal_data = signal->data.int8;
       for (int i = 0; i < kWindowFloats; ++i) {
         int channel = i % kChannels;
@@ -305,6 +341,12 @@ bool run_model(int index, int windows, int chunk, int arena_kib,
         signal_data[i] = quantize(scaled, signal->params.scale,
                                   signal->params.zero_point);
       }
+      int64_t signal_end = esp_timer_get_time();
+      signal_us[w] = static_cast<uint32_t>(signal_end - signal_start);
+
+      // Statistics computation + stats quantization only.  Models without a
+      // statistics input report exactly zero instead of a timer overhead.
+      int64_t stats_start = esp_timer_get_time();
       if (has_stats) {
         int8_t* stats_data = stats->data.int8;
         for (int channel = 0; channel < kChannels; ++channel) {
@@ -329,6 +371,9 @@ bool run_model(int index, int windows, int chunk, int arena_kib,
               quantize(z_std, stats->params.scale, stats->params.zero_point);
         }
       }
+      int64_t stats_end = esp_timer_get_time();
+      stats_us[w] = has_stats ? static_cast<uint32_t>(stats_end - stats_start)
+                              : 0u;
 
       int64_t t0 = esp_timer_get_time();
       TfLiteStatus status = interpreter->Invoke();
@@ -351,6 +396,8 @@ bool run_model(int index, int windows, int chunk, int arena_kib,
 
     sendf("RES %d\n", count);
     write_bytes(logits, static_cast<size_t>(count) * 6);
+    write_bytes(signal_us, static_cast<size_t>(count) * sizeof(uint32_t));
+    write_bytes(stats_us, static_cast<size_t>(count) * sizeof(uint32_t));
     write_bytes(latency, static_cast<size_t>(count) * sizeof(uint32_t));
     sendf("NEXT\n");
     processed += count;
@@ -373,11 +420,11 @@ bool run_model(int index, int windows, int chunk, int arena_kib,
 }
 
 void send_info() {
-  sendf("INFO %s idf=%s models=%d heap=%u psram=%u rst=%d\n", board_name(),
-        esp_get_idf_version(), kNumModels,
+  sendf("INFO %s idf=%s models=%d heap=%u psram=%u rst=%d seed=%d\n",
+        board_name(), esp_get_idf_version(), kNumModels,
         static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_INTERNAL)),
         static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_SPIRAM)),
-        static_cast<int>(esp_reset_reason()));
+        static_cast<int>(esp_reset_reason()), kModelSeed);
   for (int i = 0; i < kNumModels; ++i) {
     sendf("MODEL %d %s %u\n", i, kModelBlobs[i].name, kModelBlobs[i].length);
   }

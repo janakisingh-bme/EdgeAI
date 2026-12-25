@@ -1,0 +1,10 @@
+{
+  "raw": "INFO esp32s3 idf=v6.1 models=10 heap=316544 psram=0 rst=1 seed=42",
+  "board": "esp32s3",
+  "idf": "v6.1",
+  "models": "10",
+  "heap": "316544",
+  "psram": "0",
+  "rst": "1",
+  "seed": "42"
+}

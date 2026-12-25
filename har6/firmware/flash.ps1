@@ -7,6 +7,10 @@ param(
     [Parameter(Mandatory = $true)]
     [string]$Port,
 
+    [int]$Seed = 42,
+
+    [int]$Baud = 921600,
+
     [string]$IdfPath = $env:IDF_PATH,
     [switch]$Monitor
 )
@@ -18,44 +22,64 @@ if ([string]::IsNullOrWhiteSpace($IdfPath) -or !(Test-Path (Join-Path $IdfPath '
 if (!(Get-Command python -ErrorAction SilentlyContinue)) {
     throw 'Python is not on PATH. Activate the ESP-IDF Python environment first.'
 }
+if ($Seed -lt 0) {
+    throw 'Seed must be a non-negative integer.'
+}
+if ($Baud -le 0) {
+    throw 'Baud must be a positive integer.'
+}
+
+# ESP-IDF and idf.py both write progress notes to stderr.  PowerShell 5.1 turns
+# native stderr into a NativeCommandError, which would abort under 'Stop', so
+# native calls run with 'Continue' and their exit codes are checked explicitly.
+function Invoke-Native {
+    param([string[]]$Arguments)
+    $Saved = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    & idf.py @Arguments
+    $Code = $LASTEXITCODE
+    $ErrorActionPreference = $Saved
+    if ($Code -ne 0) {
+        throw "idf.py $($Arguments -join ' ') failed (exit $Code)."
+    }
+}
 
 $FirmwareDir = $PSScriptRoot
 $RepoRoot = (Resolve-Path (Join-Path $FirmwareDir '../..')).Path
-$Required = @(
-    (Join-Path $RepoRoot 'har6/results/scalers.json'),
-    (Join-Path $RepoRoot 'har6/results/runs/baseline/dws_cnn/seed42/int8.tflite'),
-    (Join-Path $RepoRoot 'har6/results/runs/improved/dws_cnn/seed42/int8.tflite'),
-    (Join-Path $RepoRoot 'har6/results/runs/baseline/res_se_cnn/seed42/int8.tflite'),
-    (Join-Path $RepoRoot 'har6/results/runs/improved/res_se_cnn/seed42/int8.tflite'),
-    (Join-Path $RepoRoot 'har6/results/runs/baseline/cnn_gru/seed42/int8.tflite'),
-    (Join-Path $RepoRoot 'har6/results/runs/improved/cnn_gru/seed42/int8.tflite'),
-    (Join-Path $RepoRoot 'har6/results/runs/baseline/dilated_tcn/seed42/int8.tflite'),
-    (Join-Path $RepoRoot 'har6/results/runs/improved/dilated_tcn/seed42/int8.tflite'),
-    (Join-Path $RepoRoot 'har6/results/runs/baseline/ms_dws_tcn/seed42/int8.tflite'),
-    (Join-Path $RepoRoot 'har6/results/runs/improved/ms_dws_tcn/seed42/int8.tflite')
-)
+$Required = @((Join-Path $RepoRoot 'har6/results/scalers.json'))
+foreach ($Variant in @('baseline', 'improved')) {
+    foreach ($Model in @('dws_cnn', 'res_se_cnn', 'cnn_gru', 'dilated_tcn', 'ms_dws_tcn')) {
+        $Required += (Join-Path $RepoRoot "har6/results/runs/$Variant/$Model/seed$Seed/int8.tflite")
+    }
+}
 $Missing = @($Required | Where-Object { !(Test-Path $_) })
 if ($Missing.Count -gt 0) {
     throw "Missing required firmware artifacts:`n$($Missing -join "`n")"
 }
 
+$Saved = $ErrorActionPreference
+$ErrorActionPreference = 'Continue'
 . (Join-Path $IdfPath 'export.ps1')
-if ($LASTEXITCODE -ne 0) { throw 'ESP-IDF export failed.' }
-$IdfPy = Get-Command idf.py -ErrorAction SilentlyContinue
-if (!$IdfPy) { throw 'idf.py not found after sourcing ESP-IDF export.ps1.' }
+$ExportExit = $LASTEXITCODE
+$ErrorActionPreference = $Saved
+if ($ExportExit -ne 0) { throw 'ESP-IDF export failed.' }
+if (!(Get-Command idf.py -ErrorAction SilentlyContinue)) {
+    throw 'idf.py not found after sourcing ESP-IDF export.ps1.'
+}
 
-$BuildDir = Join-Path $FirmwareDir "build-$Target"
+# One build directory and one sdkconfig per target/seed, so several seeds can be
+# built and kept side by side without re-running set-target.
+$BuildDir = Join-Path $FirmwareDir "build-$Target-seed$Seed"
+$SdkConfig = Join-Path $BuildDir 'sdkconfig'
+$Defines = @('-D', "HAR6_SEED=$Seed", '-D', "HAR6_BAUD=$Baud", '-D', "SDKCONFIG=$SdkConfig")
+
 Push-Location $FirmwareDir
 try {
-    & idf.py -B $BuildDir set-target $Target
-    if ($LASTEXITCODE -ne 0) { throw "idf.py set-target $Target failed." }
-    & idf.py -B $BuildDir build
-    if ($LASTEXITCODE -ne 0) { throw "idf.py build for $Target failed." }
-    & idf.py -B $BuildDir -p $Port -b 460800 flash
-    if ($LASTEXITCODE -ne 0) { throw "Flash to $Port failed." }
+    Invoke-Native (@('-B', $BuildDir) + $Defines + @('set-target', $Target))
+    Invoke-Native (@('-B', $BuildDir) + $Defines + @('build'))
+    Invoke-Native @('-B', $BuildDir, '-p', $Port, '-b', '460800', 'flash')
     if ($Monitor) {
-        & idf.py -B $BuildDir -p $Port monitor
-        if ($LASTEXITCODE -ne 0) { throw 'idf.py monitor failed.' }
+        Invoke-Native @('-B', $BuildDir, '-p', $Port, 'monitor')
     }
 }
 finally {

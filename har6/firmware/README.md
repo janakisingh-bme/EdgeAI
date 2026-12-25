@@ -1,8 +1,9 @@
 # HAR6 device firmware
 
 ESP-IDF firmware that runs the ten committed HAR6 int8 models (two variants
-× five architectures, seed 42) on an ESP32-S3 or classic ESP32 and streams
-measured predictions and per-inference latency back to `python -m har6.device`.
+× five architectures) for one training seed (42 by default) on an ESP32-S3 or
+classic ESP32 and streams measured predictions and three per-window timings
+back to `python -m har6.device`.
 
 The device does the whole integer pipeline itself: it applies the frozen
 training scaler, quantizes the six-channel signal, computes and quantizes the
@@ -47,33 +48,40 @@ $env:PYTHONUTF8 = '1'
 Set-Location har6\firmware
 
 # From the repository root: build, flash, and optionally monitor.
-# The script uses an independent build directory per chip target.
-.\\har6\\firmware\\flash.ps1 -Target esp32s3 -Port COM8
-.\\har6\\firmware\\flash.ps1 -Target esp32 -Port COM8
+# Each chip target and seed gets its own build directory and sdkconfig.
+.\\har6\\firmware\\flash.ps1 -Target esp32s3 -Port COM8 -Seed 42
+.\\har6\\firmware\\flash.ps1 -Target esp32 -Port COM6 -Seed 42
 
 # Append -Monitor to stay in the serial monitor after flashing.
-.\\har6\\firmware\\flash.ps1 -Target esp32s3 -Port COM8 -Monitor
+.\\har6\\firmware\\flash.ps1 -Target esp32s3 -Port COM8 -Seed 42 -Monitor
 ```
 
-Or run `idf.py` manually as below. Use a separate build directory for each
-target; deleting `sdkconfig` between targets is necessary if reusing one.
+Or run `idf.py` manually as below. `HAR6_SEED` selects the artifacts,
+`HAR6_BAUD` selects the UART0 protocol baud rate (default 921600; pass
+`-Baud 460800` to `flash.ps1` on a marginally stable serial link) and
+`SDKCONFIG` keeps one config per target/seed so no `sdkconfig` has to be
+deleted between builds.
 
 ```powershell
 Set-Location har6\\firmware
-idf.py -B build-esp32s3 set-target esp32s3
-idf.py -B build-esp32s3 build
-idf.py -B build-esp32s3 -p COM8 -b 460800 flash
-idf.py -B build-esp32 set-target esp32
-idf.py -B build-esp32 build
-idf.py -B build-esp32 -p COM8 -b 460800 flash
+idf.py -B build-esp32s3-seed42 -D HAR6_SEED=42 -D SDKCONFIG=build-esp32s3-seed42/sdkconfig set-target esp32s3
+idf.py -B build-esp32s3-seed42 -D HAR6_SEED=42 -D SDKCONFIG=build-esp32s3-seed42/sdkconfig build
+idf.py -B build-esp32s3-seed42 -p COM8 -b 460800 flash
+idf.py -B build-esp32-seed42 -D HAR6_SEED=42 -D SDKCONFIG=build-esp32-seed42/sdkconfig set-target esp32
+idf.py -B build-esp32-seed42 -D HAR6_SEED=42 -D SDKCONFIG=build-esp32-seed42/sdkconfig build
+idf.py -B build-esp32-seed42 -p COM6 -b 460800 flash
 ```
+
+The firmware reports the embedded seed in `INFO`; `har6.device` aborts before
+touching a model if the requested `--seed` does not match it.
 
 ### Optional experimental models
 
-The canonical firmware embeds the ten checked-in seed-42 models. To embed
-additional int8 artifacts, pass semicolon-separated `NAME=PATH` values to the
-component CMake cache variable. Firmware inventory names should match the
-host runner's `<model>_<variant>` names:
+The canonical firmware embeds the ten checked-in seed-42 models by default.
+Set the component CMake cache variable `HAR6_SEED` to embed another seed's
+artifacts. To embed additional int8 artifacts, pass semicolon-separated
+`NAME=PATH` values to `HAR6_EXTRA_MODELS`. Firmware inventory names should
+match the host runner's `<model>_<variant>` names:
 
 ```powershell
 # Example only: first train/export the candidate artifacts (see below).
@@ -132,10 +140,17 @@ previously reported experimental checkpoints until trained and measured.
   background logging can perturb the invocation being timed.
 * Liveness: the UART receive ring is 64 KiB (a 32-window chunk is 96 KiB, but it
   streams through the ring as the reader drains it), and every blocking read is
-  bounded (10 s on the device, 180 s plus a bounded unexpected-line count on the
-  host).  Before that, a single dropped byte left both ends waiting for ever
-  with no error.  `INFO` also reports `rst=<esp_reset_reason()>`, so a silent
-  panic cannot be mistaken for a slow run.
+  bounded (wire time + 2 s on the device, bounded waits plus an unexpected-line
+  limit on the host).  Before that, a single dropped byte left both ends waiting
+  for ever with no error.  `INFO` also reports `rst=<esp_reset_reason()>`, so a
+  silent panic cannot be mistaken for a slow run.
+* The host treats a `READY` heartbeat during a model run as an unexpected board
+  reset, reopens the port, and resumes at the first incomplete chunk rather than
+  repeating the whole model.  It checkpoints completed chunks in
+  `raw/.partial_<model>.npz` and removes that file once the model finishes.
+* A short read or a bad chunk checksum is answered with `NAK`, after which the
+  host resends only that chunk.  Completed chunks and models never have to be
+  repeated because of one corrupted transfer.
 
 ## Protocol
 
@@ -145,10 +160,11 @@ UART0 must be routed to its default pads explicitly: with
 the protocol reach GPIO43/44. Without that call the application runs but talks
 to unconnected pads and the host sees no `PONG`.
 
-UART0 is owned by the firmware (`CONFIG_ESP_CONSOLE_NONE=y`), 8N1 at 921600.
-Opening the port resets the chip, so the ROM/bootloader log arrives at 115200
-and looks like noise to a 921600 reader; the host driver drains it before the
-handshake.
+UART0 is owned by the firmware (`CONFIG_ESP_CONSOLE_NONE=y`), 8N1 at 921600
+baud by default (`HAR6_BAUD` can lower it; the host must be given the same
+`--baud`). Opening the port resets the chip, so the ROM/bootloader log arrives
+at 115200 and looks like noise to a 921600 reader; the host driver drains it
+before the handshake.
 
 | Direction | Message | Meaning |
 |---|---|---|
@@ -156,18 +172,21 @@ handshake.
 | host → device | `PING` | liveness |
 | device → host | `PONG <board>` | reply |
 | host → device | `I` | request model inventory |
-| device → host | `INFO … rst=<reason>`, `MODEL <i> <name> <bytes>` …, `ENDINFO` | inventory |
+| device → host | `INFO <board> idf=<ver> models=<n> heap=<b> psram=<b> rst=<reason> seed=<seed>`, `MODEL <i> <name> <bytes>` …, `ENDINFO` | inventory |
 | host → device | `R <index> <windows> <chunk> <arena_kib>` | run one model |
 | device → host | `SEND` | ready for raw float32 windows |
-| host → device | `chunk` × 128 × 6 `float32` | raw test windows, little-endian |
-| device → host | `CHK <fnv1a>` | checksum of the chunk just received |
-| device → host | `RES <count>` + `int8[count*6]` logits + `uint32[count]` latency µs | chunk results |
+| host ? device | `uint32 <expected_fnv1a>` + `chunk` ? 128 ? 6 `float32` | little-endian digest followed by raw test windows |
+| device ? host | `CHK <fnv1a>` or `NAK <short_read|checksum> <n>` | checksum accepted, or resend the same chunk |
+| device → host | `RES <count>` + `int8[count*6]` logits + `uint32[count]` signal µs + `uint32[count]` stats µs + `uint32[count]` invoke µs | chunk results |
 | device → host | `NEXT` | chunk complete |
 | device → host | `DONE <arena_used> <free_heap> <elapsed_ms> <processed>` | model complete |
 
-Latency is `esp_timer` around `interpreter->Invoke()` only; it excludes UART
-transfer, scaler application and host work. Arena size is
-`interpreter->arena_used_bytes()` after `AllocateTensors()`.
+Three `esp_timer` spans are reported per window: `signal` (scaler application
+plus signal quantization), `stats` (statistics computation plus quantization,
+exactly 0 when the model has no statistics input) and `invoke`
+(`interpreter->Invoke()`). All exclude UART transfer and host work. Arena size
+is `interpreter->arena_used_bytes()` after `AllocateTensors()`.
 
-The host driver verifies every chunk with FNV-1a and aborts on a mismatch, so a
-completed run means all 2,947 windows arrived intact for every model.
+The host driver verifies every chunk with FNV-1a, and the device checks the
+host-supplied digest before invoking the model, so a completed run means all
+2,947 windows arrived intact for every model.

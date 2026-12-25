@@ -1,0 +1,212 @@
+{
+  "board": "esp32s3",
+  "seed": 42,
+  "run": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\limitations\\seed42\\esp32s3",
+  "reference": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\esp32s3",
+  "passed": true,
+  "counts": {
+    "MATCH": 20
+  },
+  "entries": [
+    {
+      "name": "device_logits_cnn_gru_baseline.npy",
+      "reference": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\esp32s3\\raw\\device_logits_cnn_gru_baseline.npy",
+      "candidate": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\limitations\\seed42\\esp32s3\\raw\\device_logits_cnn_gru_baseline.npy",
+      "status": "MATCH",
+      "reference_sha256": "62a7631a782dca50c65e100b6704caac0ab2f7ff8f4e8e5b9fe5546e9b932131",
+      "candidate_sha256": "62a7631a782dca50c65e100b6704caac0ab2f7ff8f4e8e5b9fe5546e9b932131",
+      "reference_bytes": 17810,
+      "candidate_bytes": 17810
+    },
+    {
+      "name": "device_logits_cnn_gru_improved.npy",
+      "reference": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\esp32s3\\raw\\device_logits_cnn_gru_improved.npy",
+      "candidate": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\limitations\\seed42\\esp32s3\\raw\\device_logits_cnn_gru_improved.npy",
+      "status": "MATCH",
+      "reference_sha256": "77ff43fca46db3567191ccee349209fa61ae807a4baee2e5d342e66e06a66b11",
+      "candidate_sha256": "77ff43fca46db3567191ccee349209fa61ae807a4baee2e5d342e66e06a66b11",
+      "reference_bytes": 17810,
+      "candidate_bytes": 17810
+    },
+    {
+      "name": "device_logits_dilated_tcn_baseline.npy",
+      "reference": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\esp32s3\\raw\\device_logits_dilated_tcn_baseline.npy",
+      "candidate": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\limitations\\seed42\\esp32s3\\raw\\device_logits_dilated_tcn_baseline.npy",
+      "status": "MATCH",
+      "reference_sha256": "cb2f6af39a6b718b2cb5edb1229db3444933e79fa0c826a23b645d9f808206e0",
+      "candidate_sha256": "cb2f6af39a6b718b2cb5edb1229db3444933e79fa0c826a23b645d9f808206e0",
+      "reference_bytes": 17810,
+      "candidate_bytes": 17810
+    },
+    {
+      "name": "device_logits_dilated_tcn_improved.npy",
+      "reference": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\esp32s3\\raw\\device_logits_dilated_tcn_improved.npy",
+      "candidate": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\limitations\\seed42\\esp32s3\\raw\\device_logits_dilated_tcn_improved.npy",
+      "status": "MATCH",
+      "reference_sha256": "6cd7314b4c675d2199184044488808b72a2b242a0a3ff667ab4cab24ef63ebe8",
+      "candidate_sha256": "6cd7314b4c675d2199184044488808b72a2b242a0a3ff667ab4cab24ef63ebe8",
+      "reference_bytes": 17810,
+      "candidate_bytes": 17810
+    },
+    {
+      "name": "device_logits_dws_cnn_baseline.npy",
+      "reference": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\esp32s3\\raw\\device_logits_dws_cnn_baseline.npy",
+      "candidate": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\limitations\\seed42\\esp32s3\\raw\\device_logits_dws_cnn_baseline.npy",
+      "status": "MATCH",
+      "reference_sha256": "899cf87d2c4db0852470d3e08bc88d691b4b5da5cd792f78ddad32bdd7298319",
+      "candidate_sha256": "899cf87d2c4db0852470d3e08bc88d691b4b5da5cd792f78ddad32bdd7298319",
+      "reference_bytes": 17810,
+      "candidate_bytes": 17810
+    },
+    {
+      "name": "device_logits_dws_cnn_improved.npy",
+      "reference": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\esp32s3\\raw\\device_logits_dws_cnn_improved.npy",
+      "candidate": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\limitations\\seed42\\esp32s3\\raw\\device_logits_dws_cnn_improved.npy",
+      "status": "MATCH",
+      "reference_sha256": "857ed6c4b0686f4be4a92ae5a2c267b5d94e73036ae0e41d5e1db3c25945f9ae",
+      "candidate_sha256": "857ed6c4b0686f4be4a92ae5a2c267b5d94e73036ae0e41d5e1db3c25945f9ae",
+      "reference_bytes": 17810,
+      "candidate_bytes": 17810
+    },
+    {
+      "name": "device_logits_ms_dws_tcn_baseline.npy",
+      "reference": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\esp32s3\\raw\\device_logits_ms_dws_tcn_baseline.npy",
+      "candidate": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\limitations\\seed42\\esp32s3\\raw\\device_logits_ms_dws_tcn_baseline.npy",
+      "status": "MATCH",
+      "reference_sha256": "eae494b22fd80042da226d0cf8a3e9f85a5bef1ff38e5be1576827c6d0b631ce",
+      "candidate_sha256": "eae494b22fd80042da226d0cf8a3e9f85a5bef1ff38e5be1576827c6d0b631ce",
+      "reference_bytes": 17810,
+      "candidate_bytes": 17810
+    },
+    {
+      "name": "device_logits_ms_dws_tcn_improved.npy",
+      "reference": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\esp32s3\\raw\\device_logits_ms_dws_tcn_improved.npy",
+      "candidate": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\limitations\\seed42\\esp32s3\\raw\\device_logits_ms_dws_tcn_improved.npy",
+      "status": "MATCH",
+      "reference_sha256": "c47144cb335d05077149e4f4c697f2cd726679dbc740d01e079144b1b64fa963",
+      "candidate_sha256": "c47144cb335d05077149e4f4c697f2cd726679dbc740d01e079144b1b64fa963",
+      "reference_bytes": 17810,
+      "candidate_bytes": 17810
+    },
+    {
+      "name": "device_logits_res_se_cnn_baseline.npy",
+      "reference": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\esp32s3\\raw\\device_logits_res_se_cnn_baseline.npy",
+      "candidate": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\limitations\\seed42\\esp32s3\\raw\\device_logits_res_se_cnn_baseline.npy",
+      "status": "MATCH",
+      "reference_sha256": "b922a35fc31d3872ce45390119792acdc62b013deece7c559f78bcad939dcb19",
+      "candidate_sha256": "b922a35fc31d3872ce45390119792acdc62b013deece7c559f78bcad939dcb19",
+      "reference_bytes": 17810,
+      "candidate_bytes": 17810
+    },
+    {
+      "name": "device_logits_res_se_cnn_improved.npy",
+      "reference": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\esp32s3\\raw\\device_logits_res_se_cnn_improved.npy",
+      "candidate": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\limitations\\seed42\\esp32s3\\raw\\device_logits_res_se_cnn_improved.npy",
+      "status": "MATCH",
+      "reference_sha256": "0ced6dd15241c7172b72abf661030fd27fc1407762ff529011bb00ee553aaea0",
+      "candidate_sha256": "0ced6dd15241c7172b72abf661030fd27fc1407762ff529011bb00ee553aaea0",
+      "reference_bytes": 17810,
+      "candidate_bytes": 17810
+    },
+    {
+      "name": "device_predictions_cnn_gru_baseline.npy",
+      "reference": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\esp32s3\\raw\\device_predictions_cnn_gru_baseline.npy",
+      "candidate": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\limitations\\seed42\\esp32s3\\raw\\device_predictions_cnn_gru_baseline.npy",
+      "status": "MATCH",
+      "reference_sha256": "14cc0c568b0cc435f880e452bbe0d61cb5c7dc1e35e4a9a148b8e22f765e525a",
+      "candidate_sha256": "14cc0c568b0cc435f880e452bbe0d61cb5c7dc1e35e4a9a148b8e22f765e525a",
+      "reference_bytes": 6022,
+      "candidate_bytes": 6022
+    },
+    {
+      "name": "device_predictions_cnn_gru_improved.npy",
+      "reference": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\esp32s3\\raw\\device_predictions_cnn_gru_improved.npy",
+      "candidate": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\limitations\\seed42\\esp32s3\\raw\\device_predictions_cnn_gru_improved.npy",
+      "status": "MATCH",
+      "reference_sha256": "13e4f96d95f8035c458ba13ad9cf6f6439f23e110e47d123beb10b12ad7a1353",
+      "candidate_sha256": "13e4f96d95f8035c458ba13ad9cf6f6439f23e110e47d123beb10b12ad7a1353",
+      "reference_bytes": 6022,
+      "candidate_bytes": 6022
+    },
+    {
+      "name": "device_predictions_dilated_tcn_baseline.npy",
+      "reference": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\esp32s3\\raw\\device_predictions_dilated_tcn_baseline.npy",
+      "candidate": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\limitations\\seed42\\esp32s3\\raw\\device_predictions_dilated_tcn_baseline.npy",
+      "status": "MATCH",
+      "reference_sha256": "42a4348b995046998fd9d0036b9437d0c4800ca4e1eb7fe39a3d2c6ea6417be4",
+      "candidate_sha256": "42a4348b995046998fd9d0036b9437d0c4800ca4e1eb7fe39a3d2c6ea6417be4",
+      "reference_bytes": 6022,
+      "candidate_bytes": 6022
+    },
+    {
+      "name": "device_predictions_dilated_tcn_improved.npy",
+      "reference": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\esp32s3\\raw\\device_predictions_dilated_tcn_improved.npy",
+      "candidate": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\limitations\\seed42\\esp32s3\\raw\\device_predictions_dilated_tcn_improved.npy",
+      "status": "MATCH",
+      "reference_sha256": "6b7abfb8678efa536169a960fa471f5a2dbbef2a8f2d94157f779cdaa717ac59",
+      "candidate_sha256": "6b7abfb8678efa536169a960fa471f5a2dbbef2a8f2d94157f779cdaa717ac59",
+      "reference_bytes": 6022,
+      "candidate_bytes": 6022
+    },
+    {
+      "name": "device_predictions_dws_cnn_baseline.npy",
+      "reference": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\esp32s3\\raw\\device_predictions_dws_cnn_baseline.npy",
+      "candidate": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\limitations\\seed42\\esp32s3\\raw\\device_predictions_dws_cnn_baseline.npy",
+      "status": "MATCH",
+      "reference_sha256": "4a6b58fc311ae03178896f9be4bb2d78d6e2d1f1a3e3331b6d77facaf9d95bf6",
+      "candidate_sha256": "4a6b58fc311ae03178896f9be4bb2d78d6e2d1f1a3e3331b6d77facaf9d95bf6",
+      "reference_bytes": 6022,
+      "candidate_bytes": 6022
+    },
+    {
+      "name": "device_predictions_dws_cnn_improved.npy",
+      "reference": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\esp32s3\\raw\\device_predictions_dws_cnn_improved.npy",
+      "candidate": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\limitations\\seed42\\esp32s3\\raw\\device_predictions_dws_cnn_improved.npy",
+      "status": "MATCH",
+      "reference_sha256": "f41bef26f8e4484fd0e08b1ca95332c3506a8c4384989cfa78cb5082876b7b2d",
+      "candidate_sha256": "f41bef26f8e4484fd0e08b1ca95332c3506a8c4384989cfa78cb5082876b7b2d",
+      "reference_bytes": 6022,
+      "candidate_bytes": 6022
+    },
+    {
+      "name": "device_predictions_ms_dws_tcn_baseline.npy",
+      "reference": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\esp32s3\\raw\\device_predictions_ms_dws_tcn_baseline.npy",
+      "candidate": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\limitations\\seed42\\esp32s3\\raw\\device_predictions_ms_dws_tcn_baseline.npy",
+      "status": "MATCH",
+      "reference_sha256": "a8c1e405616ed36acaa49836df340f0044e6b344d81fb3fa94db3590746d3b68",
+      "candidate_sha256": "a8c1e405616ed36acaa49836df340f0044e6b344d81fb3fa94db3590746d3b68",
+      "reference_bytes": 6022,
+      "candidate_bytes": 6022
+    },
+    {
+      "name": "device_predictions_ms_dws_tcn_improved.npy",
+      "reference": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\esp32s3\\raw\\device_predictions_ms_dws_tcn_improved.npy",
+      "candidate": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\limitations\\seed42\\esp32s3\\raw\\device_predictions_ms_dws_tcn_improved.npy",
+      "status": "MATCH",
+      "reference_sha256": "5583269e9421bfbc103bf31f6d2c3ca52519be59104084d1a80da9807b12e8dd",
+      "candidate_sha256": "5583269e9421bfbc103bf31f6d2c3ca52519be59104084d1a80da9807b12e8dd",
+      "reference_bytes": 6022,
+      "candidate_bytes": 6022
+    },
+    {
+      "name": "device_predictions_res_se_cnn_baseline.npy",
+      "reference": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\esp32s3\\raw\\device_predictions_res_se_cnn_baseline.npy",
+      "candidate": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\limitations\\seed42\\esp32s3\\raw\\device_predictions_res_se_cnn_baseline.npy",
+      "status": "MATCH",
+      "reference_sha256": "0bbeb44938f840bc1d132d8fb2e5ba4875e43426f48a141960e8d94cea463d38",
+      "candidate_sha256": "0bbeb44938f840bc1d132d8fb2e5ba4875e43426f48a141960e8d94cea463d38",
+      "reference_bytes": 6022,
+      "candidate_bytes": 6022
+    },
+    {
+      "name": "device_predictions_res_se_cnn_improved.npy",
+      "reference": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\esp32s3\\raw\\device_predictions_res_se_cnn_improved.npy",
+      "candidate": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\device_results\\limitations\\seed42\\esp32s3\\raw\\device_predictions_res_se_cnn_improved.npy",
+      "status": "MATCH",
+      "reference_sha256": "f5c778bb4cb64a05c72ab78be1f693374ba8bc8e17c5f3d8018e92678ba14c21",
+      "candidate_sha256": "f5c778bb4cb64a05c72ab78be1f693374ba8bc8e17c5f3d8018e92678ba14c21",
+      "reference_bytes": 6022,
+      "candidate_bytes": 6022
+    }
+  ]
+}

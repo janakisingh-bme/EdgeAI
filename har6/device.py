@@ -3,8 +3,10 @@
 The firmware owns UART0 and speaks a small framed protocol.  Raw test windows
 are streamed from the host; the device applies the frozen training scaler,
 quantizes the signal and the statistics branch, invokes the model, and returns
-its six int8 logits plus the per-inference latency.  Accuracy is computed from
-those device logits, never copied from the host evaluation.
+its six int8 logits plus three per-window timings (scaler + signal
+quantization, statistics computation + quantization, and the invocation).
+Accuracy is computed from those device logits, never copied from the host
+evaluation.
 
 Usage:
     python -m har6.device --port COM8 --board esp32s3
@@ -16,8 +18,9 @@ Usage:
 ``--skip-existing`` reuses any per-model metrics already on disk, which matters
 because a full dilated-TCN pass still takes about a minute on the device.
 ``--aggregate-only`` rebuilds the CSV, summary and plots from saved metrics
-without touching the board.  A lost USB link is retried by reopening the port
-and redoing that model, and Windows is asked to stay awake for the whole run.
+without touching the board.  A lost USB link or a UART short read is retried
+by reopening the port and redoing that model, and Windows is asked to stay
+awake for the whole run.
 ``--arena-kib`` requests a fixed tensor arena when the board's contiguous heap
 cannot satisfy the manifest-based estimate; the classic ESP32 needs it for the
 dilated TCN, which only uses ~37 KiB despite a much larger estimate.
@@ -30,6 +33,7 @@ import hashlib
 import json
 import math
 import os
+import struct
 import sys
 import time
 from dataclasses import dataclass
@@ -204,15 +208,41 @@ class Device:
             self.log.append(text)
         return text
 
-    def expect(self, prefix: str, timeout: float = 180.0, limit: int = 512) -> str:
+    def expect(
+        self,
+        prefix: str,
+        timeout: float = 180.0,
+        limit: int = 512,
+        allow_nak: bool = False,
+        allow_ready: bool = False,
+    ) -> str:
+        # The firmware emits READY every 1.5 s while idle, so a per-line
+        # timeout alone would let a lost command loop for ever on heartbeats.
+        deadline = time.monotonic() + timeout
         skipped = 0
         while True:
-            line = self.read_line(timeout)
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError(
+                    f"device did not answer {prefix}; last lines: {self.log[-6:]}"
+                )
+            line = self.read_line(timeout=remaining)
             if line.startswith(prefix):
+                return line
+            if allow_nak and line.startswith("NAK"):
                 return line
             if line.startswith("ERR") or line.startswith("FAILED"):
                 raise RuntimeError(f"device error: {line}")
-            if line.startswith("READY") or line.startswith("INFO"):
+            if line.startswith("READY"):
+                if allow_ready:
+                    continue
+                # READY is emitted only while the firmware is idle waiting for
+                # a command, so seeing one here means the board rebooted.  Fail
+                # immediately instead of waiting for the full timeout.
+                raise RuntimeError(
+                    f"device reset while waiting for {prefix}: {line}"
+                )
+            if line.startswith("INFO"):
                 continue
             # Anything else is either TFLM's DebugLog output or the boot ROM
             # talking at 115200 baud after a reset.  A reset leaves the protocol
@@ -249,28 +279,57 @@ class Device:
                 return
         raise TimeoutError("no PONG from the device")
 
-    def _read_info(self) -> None:
-        self.serial.write(b"I\n")
-        info_line = None
-        while True:
-            line = self.read_line(timeout=10)
-            if line.startswith("INFO"):
-                info_line = line
-            elif line.startswith("MODEL"):
-                _, index, name, size = line.split()
-                self.models[name] = int(index)
-                self.models[f"{name}:size"] = int(size)
-            elif line.startswith("ENDINFO"):
-                break
-        if info_line is None:
-            raise RuntimeError("device did not return INFO")
-        self.info = {"raw": info_line}
-        tokens = info_line.split()
-        if len(tokens) >= 2:
-            self.info["board"] = tokens[1]
-        for token in tokens[2:]:
-            key, _, value = token.partition("=")
-            self.info[key] = value
+    def _read_info(self, attempts: int = 3) -> None:
+        for _ in range(attempts):
+            self.serial.write(b"I\n")
+            deadline = time.monotonic() + 10.0
+            info_line = None
+            models: dict[str, int] = {}
+            saw_end = False
+            while True:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    break
+                try:
+                    line = self.read_line(timeout=remaining)
+                except TimeoutError:
+                    break
+                if line.startswith("INFO"):
+                    info_line = line
+                elif line.startswith("MODEL"):
+                    _, index, name, size = line.split()
+                    models[name] = int(index)
+                    models[f"{name}:size"] = int(size)
+                elif line.startswith("ENDINFO"):
+                    saw_end = True
+                    break
+            if info_line is None or not saw_end:
+                continue
+            self.models = models
+            self.info = {"raw": info_line}
+            tokens = info_line.split()
+            if len(tokens) >= 2:
+                self.info["board"] = tokens[1]
+            for token in tokens[2:]:
+                key, _, value = token.partition("=")
+                self.info[key] = value
+            return
+        raise TimeoutError("device did not return INFO")
+
+    @staticmethod
+    def new_progress(total: int) -> dict:
+        return {
+            "logits": np.empty((total, 6), dtype=np.int8),
+            "timings": {
+                "latency": np.empty(total, dtype=np.uint32),
+                "signal": np.empty(total, dtype=np.uint32),
+                "stats": np.empty(total, dtype=np.uint32),
+            },
+            "completed": 0,
+            "arena_used_bytes": 0,
+            "free_heap_bytes": 0,
+            "elapsed_ms": 0,
+        }
 
     def run_model(
         self,
@@ -278,39 +337,82 @@ class Device:
         windows: np.ndarray,
         chunk: int,
         arena_kib: int,
-    ) -> tuple[np.ndarray, np.ndarray, dict]:
+        progress: dict | None = None,
+    ) -> tuple[np.ndarray, dict[str, np.ndarray], dict]:
         total = len(windows)
+        if progress is None:
+            progress = self.new_progress(total)
+        logits = progress["logits"]
+        timings = progress["timings"]
+        offset = int(progress["completed"])
+        remaining = total - offset
+        if remaining <= 0:
+            return logits, timings, {
+                "arena_used_bytes": progress["arena_used_bytes"],
+                "free_heap_bytes": progress["free_heap_bytes"],
+                "elapsed_ms": progress["elapsed_ms"],
+                "processed_windows": offset,
+            }
         self.serial.write(
-            f"R {index} {total} {chunk} {arena_kib}\n".encode()
+            f"R {index} {remaining} {chunk} {arena_kib}\n".encode()
         )
         # No flush() anywhere in this class: pyserial's flush is
         # FlushFileBuffers on Windows, which has no timeout and therefore hangs
         # for ever if the board has reset underneath the transfer.  The write
         # itself is bounded by write_timeout and the reads by their timeouts.
-        self.expect("SEND")
+        # A READY heartbeat can be in flight just before SEND; after this point
+        # any READY means the board reset and the caller must reconnect.
+        self.expect("SEND", timeout=30, allow_ready=True)
 
-        logits = np.empty((total, 6), dtype=np.int8)
-        latency = np.empty(total, dtype=np.uint32)
-        progress = os.environ.get("HAR6_DEVICE_PROGRESS") == "1"
+        verbose = os.environ.get("HAR6_DEVICE_PROGRESS") == "1"
 
-        for start in range(0, total, chunk):
-            count = min(chunk, total - start)
-            if progress:
-                print(f"    window {start}/{total}", flush=True)
+        for start in range(0, remaining, chunk):
+            count = min(chunk, remaining - start)
+            base = offset + start
+            if verbose:
+                print(f"    window {base}/{total}", flush=True)
             payload = np.ascontiguousarray(
-                windows[start : start + count], dtype=np.float32
+                windows[base : base + count], dtype=np.float32
             ).tobytes()
-            self.serial.write(payload)
-            checksum_line = self.expect("CHK")
-            expected = int(checksum_line.split()[1], 16)
-            actual = fnv1a(payload)
+            expected = fnv1a(payload)
+            packet = struct.pack("<I", expected) + payload
+            for resend in range(1, 11):
+                self.serial.write(packet)
+                checksum_line = self.expect("CHK", timeout=60, allow_nak=True)
+                if not checksum_line.startswith("NAK"):
+                    break
+                if resend == 10:
+                    kind = (
+                        checksum_line.split()[1]
+                        if len(checksum_line.split()) > 1
+                        else "transfer error"
+                    )
+                    if kind == "checksum":
+                        raise RuntimeError(
+                            f"checksum mismatch repeatedly reported at "
+                            f"window {base}"
+                        )
+                    raise RuntimeError(
+                        f"short_read repeatedly reported at window {base}"
+                    )
+                kind = (
+                    checksum_line.split()[1]
+                    if len(checksum_line.split()) > 1
+                    else "transfer_error"
+                )
+                print(
+                    f"    UART {kind} at window {base}; resending chunk "
+                    f"({resend}/10)",
+                    flush=True,
+                )
+            actual = int(checksum_line.split()[1], 16)
             if expected != actual:
                 raise RuntimeError(
-                    f"checksum mismatch at window {start}: "
-                    f"device {expected:08x} host {actual:08x}"
+                    f"checksum mismatch at window {base}: "
+                    f"device {actual:08x} host {expected:08x}"
                 )
 
-            result_line = self.expect("RES")
+            result_line = self.expect("RES", timeout=30)
             returned = int(result_line.split()[1])
             if returned != count:
                 raise RuntimeError(
@@ -319,37 +421,100 @@ class Device:
             chunk_logits = np.frombuffer(
                 self.read_exact(returned * 6), dtype=np.int8
             ).reshape(returned, 6)
-            chunk_latency = np.frombuffer(
-                self.read_exact(returned * 4), dtype="<u4"
-            )
-            self.expect("NEXT")
-            logits[start : start + count] = chunk_logits
-            latency[start : start + count] = chunk_latency
+            # Wire order is fixed: logits, then signal, stats and invoke timings.
+            chunk_timings = {
+                name: np.frombuffer(
+                    self.read_exact(returned * 4), dtype="<u4"
+                )
+                for name in ("signal", "stats", "latency")
+            }
+            self.expect("NEXT", timeout=30)
+            logits[base : base + count] = chunk_logits
+            for name, values in chunk_timings.items():
+                timings[name][base : base + count] = values
+            progress["completed"] = base + count
+            checkpoint = progress.get("checkpoint")
+            if checkpoint is not None:
+                checkpoint = Path(checkpoint)
+                tmp = checkpoint.with_suffix(".tmp.npz")
+                with open(tmp, "wb") as handle:
+                    np.savez(
+                        handle,
+                        total=total,
+                        completed=progress["completed"],
+                        logits=logits,
+                        latency=timings["latency"],
+                        signal=timings["signal"],
+                        stats=timings["stats"],
+                        arena_used_bytes=progress["arena_used_bytes"],
+                        free_heap_bytes=progress["free_heap_bytes"],
+                        elapsed_ms=progress["elapsed_ms"],
+                    )
+                os.replace(tmp, checkpoint)
 
-        done = self.expect("DONE")
+        done = self.expect("DONE", timeout=30)
         parts = done.split()
+        progress["arena_used_bytes"] = int(parts[1])
+        heap = int(parts[2])
+        if progress["free_heap_bytes"] == 0:
+            progress["free_heap_bytes"] = heap
+        else:
+            progress["free_heap_bytes"] = min(progress["free_heap_bytes"], heap)
+        progress["elapsed_ms"] += int(parts[3])
         summary = {
-            "arena_used_bytes": int(parts[1]),
-            "free_heap_bytes": int(parts[2]),
-            "elapsed_ms": int(parts[3]),
-            "processed_windows": int(parts[4]),
+            "arena_used_bytes": progress["arena_used_bytes"],
+            "free_heap_bytes": progress["free_heap_bytes"],
+            "elapsed_ms": progress["elapsed_ms"],
+            "processed_windows": progress["completed"],
         }
-        return logits, latency, summary
+        return logits, timings, summary
+
+
+def verify_firmware_seed(info: dict, seed: int) -> None:
+    """Refuse to run a seed unless the flashed firmware carries that seed.
+
+    The firmware embeds seed-specific artifacts, so a mismatch would silently
+    measure the wrong models against the right host reference.  Old firmware
+    that predates the ``seed=`` field is rejected as well.
+    """
+    reported = info.get("seed")
+    if reported is None:
+        raise RuntimeError(
+            "firmware does not report a seed in INFO; rebuild it with "
+            "har6/firmware/flash.ps1"
+        )
+    try:
+        reported_seed = int(reported)
+    except ValueError:
+        raise RuntimeError(f"firmware reported a non-integer seed: {reported!r}")
+    if reported_seed != int(seed):
+        raise RuntimeError(
+            f"firmware carries seed {reported_seed} but --seed {seed} was "
+            f"requested; flash the matching build first"
+        )
+
+
+def timing_stats(values_us: np.ndarray, prefix: str) -> dict:
+    """Millisecond summary for one per-window timer, prefixed by ``prefix``."""
+    values = values_us.astype(np.float64) / 1000.0
+    return {
+        f"{prefix}_mean_ms": float(values.mean()),
+        f"{prefix}_std_ms": float(values.std(ddof=1)) if len(values) > 1 else 0.0,
+        f"{prefix}_median_ms": float(np.median(values)),
+        f"{prefix}_p90_ms": float(np.percentile(values, 90)),
+        f"{prefix}_p95_ms": float(np.percentile(values, 95)),
+        f"{prefix}_p99_ms": float(np.percentile(values, 99)),
+        f"{prefix}_min_ms": float(values.min()),
+        f"{prefix}_max_ms": float(values.max()),
+    }
 
 
 def latency_stats(latency_us: np.ndarray) -> dict:
-    values = latency_us.astype(np.float64) / 1000.0
-    return {
-        "latency_mean_ms": float(values.mean()),
-        "latency_std_ms": float(values.std(ddof=1)) if len(values) > 1 else 0.0,
-        "latency_median_ms": float(np.median(values)),
-        "latency_p90_ms": float(np.percentile(values, 90)),
-        "latency_p95_ms": float(np.percentile(values, 95)),
-        "latency_p99_ms": float(np.percentile(values, 99)),
-        "latency_min_ms": float(values.min()),
-        "latency_max_ms": float(values.max()),
-        "latency_throughput_windows_s": float(1000.0 / values.mean()),
-    }
+    stats = timing_stats(latency_us, "latency")
+    stats["latency_throughput_windows_s"] = float(
+        1000.0 / stats["latency_mean_ms"]
+    )
+    return stats
 
 
 def _short_labels(rows: Iterable[dict]) -> list[str]:
@@ -378,8 +543,13 @@ def _ordered_frame(rows: list[dict]) -> pd.DataFrame:
 def _load_saved_record(out_dir: Path, spec: ModelSpec) -> dict | None:
     """Return a previously written metrics record, or None if unavailable."""
     metrics_path = out_dir / "metrics" / f"{spec.name}.json"
-    latency_path = out_dir / "raw" / f"device_latency_us_{spec.name}.npy"
-    if not (metrics_path.exists() and latency_path.exists()):
+    raw = out_dir / "raw"
+    required = [
+        raw / f"device_latency_us_{spec.name}.npy",
+        raw / f"device_signal_us_{spec.name}.npy",
+        raw / f"device_stats_us_{spec.name}.npy",
+    ]
+    if not metrics_path.exists() or not all(path.exists() for path in required):
         return None
     saved = json.loads(metrics_path.read_text(encoding="utf-8"))
     return {
@@ -532,21 +702,24 @@ def _write_summary(
         "",
         "## Protocol",
         "",
-        f"* {windows:,} official test windows streamed over UART at {BAUD} baud "
-        f"in chunks of {chunk}.",
+        f"* {windows:,} official test windows streamed over UART at "
+        f"{device_info.get('baud', BAUD)} baud in chunks of {chunk}.",
         "* Each window is the raw six-channel signal. The device applies the",
         "  frozen training scaler, quantizes the signal input, computes and",
         "  quantizes the 12-value statistics branch where the model has one,",
         "  invokes the int8 model, and returns six int8 logits.",
-        "* Latency below is `esp_timer` around `interpreter->Invoke()` only; it",
-        "  excludes UART transfer and host-side work.",
+        "* Three `esp_timer` spans are reported per window: `signal` (scaler +",
+        "  signal quantization), `stats` (statistics computation + quantization,",
+        "  exactly 0 for models without a statistics input) and `invoke`",
+        "  (`interpreter->Invoke()`). All exclude UART transfer and host-side",
+        "  work; `mean/median/p95 ms` below are the invoke span.",
         "* Accuracy is computed from the device logits. The host int8 column is",
         "  the reference from the same committed `.tflite` file.",
         "",
         "## Results",
         "",
-        "| model | variant | device acc | host acc | device S/St F1 | host S/St F1 | SITTING F1 | STANDING F1 | agreement | mean ms | median ms | p95 ms | arena KiB |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+        "| model | variant | device acc | host acc | device S/St F1 | host S/St F1 | SITTING F1 | STANDING F1 | agreement | signal ms | stats ms | mean ms | median ms | p95 ms | arena KiB |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for row in frame.to_dict("records"):
         lines.append(
@@ -556,7 +729,9 @@ def _write_summary(
             f"{row['host_static_macro_f1']:.4f} | "
             f"{row['device_sitting_f1']:.4f} | "
             f"{row['device_standing_f1']:.4f} | "
-            f"{row['agreement']:.4f} | {row['latency_mean_ms']:.3f} | "
+            f"{row['agreement']:.4f} | {row['signal_mean_ms']:.3f} | "
+            f"{row['stats_mean_ms']:.3f} | "
+            f"{row['latency_mean_ms']:.3f} | "
             f"{row['latency_median_ms']:.3f} | {row['latency_p95_ms']:.3f} | "
             f"{row['arena_used_bytes'] / 1024:.1f} |"
         )
@@ -576,8 +751,9 @@ def _write_summary(
         "",
         "* `device_results.csv` - one row per model, all metrics.",
         "* `metrics/<variant>_<model>.json` - full classification metrics,",
-        "  latency distribution and artifact hashes.",
-        "* `raw/` - device logits, predictions and per-window latencies.",
+        "  all three timing distributions and artifact hashes.",
+        "* `raw/` - device logits, predictions, and per-window signal, stats and",
+        "  invoke timings (`device_{signal,stats,latency}_us_*.npy`).",
         "* `plots/` - figures for the paper.",
         "* `serial_log.txt` - controller transcript (binary payloads omitted).",
         "",
@@ -596,6 +772,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--board", default="esp32s3")
     parser.add_argument("--out", type=Path, default=None)
     parser.add_argument("--seed", type=int, default=config.SEEDS[0])
+    parser.add_argument("--baud", type=int, default=BAUD)
     parser.add_argument("--chunk", type=int, default=32)
     parser.add_argument("--max-windows", type=int, default=None)
     parser.add_argument("--models", default=None)
@@ -675,9 +852,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Wrote {out_dir / 'device_results.csv'} from {len(rows)} models")
         return 0
 
-    device = Device(args.port, reset=args.reset)
+    device = Device(args.port, baud=args.baud, reset=args.reset)
     try:
         info = device.info
+        verify_firmware_seed(info, args.seed)
+        info["baud"] = args.baud
         print(f"device: {info.get('raw')}", flush=True)
         (out_dir / "device_info.json").write_text(
             json.dumps(info, indent=2), encoding="utf-8"
@@ -724,34 +903,83 @@ def main(argv: list[str] | None = None) -> int:
                 flush=True,
             )
             started = time.time()
-            for attempt in range(1, 4):
+            progress = Device.new_progress(len(X))
+            checkpoint_path = (
+                out_dir / "raw" / f".partial_{spec.name}.npz"
+            )
+            if args.skip_existing and checkpoint_path.exists():
                 try:
-                    logits, latency, summary = device.run_model(
-                        index, X, args.chunk, arena_kib
+                    with np.load(checkpoint_path) as saved:
+                        if int(saved["total"]) == len(X):
+                            progress["completed"] = int(saved["completed"])
+                            progress["logits"][:] = saved["logits"]
+                            progress["timings"]["latency"][:] = saved["latency"]
+                            progress["timings"]["signal"][:] = saved["signal"]
+                            progress["timings"]["stats"][:] = saved["stats"]
+                            progress["arena_used_bytes"] = int(
+                                saved["arena_used_bytes"]
+                            )
+                            progress["free_heap_bytes"] = int(
+                                saved["free_heap_bytes"]
+                            )
+                            progress["elapsed_ms"] = int(saved["elapsed_ms"])
+                            print(
+                                f"    resuming from saved partial run at "
+                                f"window {progress['completed']}",
+                                flush=True,
+                            )
+                except Exception as exc:
+                    print(
+                        f"    ignoring unreadable partial run: {exc}",
+                        flush=True,
+                    )
+            progress["checkpoint"] = checkpoint_path
+            for attempt in range(1, 101):
+                try:
+                    logits, timings, summary = device.run_model(
+                        index,
+                        X,
+                        args.chunk,
+                        arena_kib,
+                        progress=progress,
                     )
                     break
-                except OSError as exc:
-                    # A USB suspend or re-enumeration invalidates the pyserial
-                    # handle (ClearCommError / access denied).  Reopen the port,
-                    # which resets the board, and redo the model from window 0
-                    # so the saved measurements always cover the whole set.
-                    if attempt == 3:
+                except (OSError, RuntimeError) as exc:
+                    # A USB suspend, short read, checksum error or brownout
+                    # reset ends the serial session.  Reopen the port (which
+                    # resets the board) and resume at the first incomplete
+                    # chunk; completed chunks stay valid.
+                    text = str(exc)
+                    retryable = isinstance(exc, OSError) or any(
+                        token in text
+                        for token in (
+                            "short_read",
+                            "short read",
+                            "checksum mismatch",
+                            "repeatedly reported",
+                            "device reset",
+                            "unknown_command",
+                        )
+                    )
+                    if not retryable or attempt == 100:
                         raise
                     print(
-                        f"    serial link lost ({exc}); reconnecting "
-                        f"(attempt {attempt}/3)",
+                        f"    serial session lost ({exc}); reconnecting "
+                        f"(attempt {attempt}/100) at window "
+                        f"{progress['completed']}",
                         flush=True,
                     )
                     device.close()
                     time.sleep(2.0)
-                    device = Device(args.port, reset=args.reset)
+                    device = Device(args.port, baud=args.baud, reset=args.reset)
+                    verify_firmware_seed(device.info, args.seed)
                     if spec.name not in device.models:
                         raise RuntimeError(
                             f"firmware does not expose {spec.name}"
                         )
                     index = device.models[spec.name]
-                    started = time.time()
             wall_s = time.time() - started
+            latency = timings["latency"]
             predictions = logits.argmax(axis=1).astype(np.int64)
             device_metrics = metrics.classification_metrics(y, predictions)
 
@@ -767,6 +995,14 @@ def main(argv: list[str] | None = None) -> int:
             )
             np.save(
                 out_dir / "raw" / f"device_latency_us_{spec.name}.npy", latency
+            )
+            np.save(
+                out_dir / "raw" / f"device_signal_us_{spec.name}.npy",
+                timings["signal"],
+            )
+            np.save(
+                out_dir / "raw" / f"device_stats_us_{spec.name}.npy",
+                timings["stats"],
             )
             np.save(
                 out_dir / "raw" / f"device_predictions_{spec.name}.npy",
@@ -804,6 +1040,8 @@ def main(argv: list[str] | None = None) -> int:
                 **{k: summary[k] for k in
                    ("arena_used_bytes", "free_heap_bytes", "elapsed_ms")},
                 **latency_stats(latency),
+                **timing_stats(timings["signal"], "signal"),
+                **timing_stats(timings["stats"], "stats"),
                 "per_class_f1": json.dumps(device_metrics["per_class_f1"]),
                 "per_class_recall": json.dumps(device_metrics["per_class_recall"]),
                 "confusion_matrix": json.dumps(
@@ -822,6 +1060,7 @@ def main(argv: list[str] | None = None) -> int:
                 ),
                 encoding="utf-8",
             )
+            checkpoint_path.unlink(missing_ok=True)
             print(
                 f"    device acc {device_metrics['accuracy']:.4f} "
                 f"staticF1 {device_metrics['static_macro_f1']:.4f} "

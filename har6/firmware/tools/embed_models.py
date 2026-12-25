@@ -4,7 +4,8 @@
 The ten int8 artifacts stay canonical under ``har6/results/runs``; this script
 turns them into C arrays at configure time so the firmware build has no
 duplicated binaries in the repository.  It also embeds the frozen training
-scalers so the device can reproduce the host preprocessing exactly.
+scalers so the device can reproduce the host preprocessing exactly, and the
+training seed so the firmware can report which artifacts it carries.
 """
 
 from __future__ import annotations
@@ -34,8 +35,16 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out-dir", required=True, type=Path)
     parser.add_argument("--scaler-json", required=True, type=Path)
+    parser.add_argument(
+        "--seed",
+        required=True,
+        type=int,
+        help="training seed whose artifacts are embedded; reported by INFO",
+    )
     parser.add_argument("--model", required=True, action="append", type=parse_model)
     args = parser.parse_args()
+    if args.seed < 0:
+        raise SystemExit("--seed must be non-negative")
 
     out_dir: Path = args.out_dir
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -63,6 +72,7 @@ def main() -> int:
         "};",
         "",
         f"constexpr int kNumModels = {len(names)};",
+        f"constexpr int kModelSeed = {args.seed};",
         "extern const ModelBlob kModelBlobs[kNumModels];",
         "",
     ]
@@ -113,8 +123,8 @@ def main() -> int:
     (out_dir / "model_data.cc").write_text("\n".join(source), encoding="utf-8")
     total = sum(path.stat().st_size for _, path in args.model)
     print(
-        f"embedded {len(names)} models ({total} bytes) and 36 scaler values "
-        f"into {out_dir}"
+        f"embedded {len(names)} models ({total} bytes) from seed {args.seed}, "
+        f"36 scaler values, into {out_dir}"
     )
     return 0
 
