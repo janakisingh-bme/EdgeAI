@@ -21,14 +21,16 @@ replacement for the subject-level seed statistics.
 | Flash partition | 3 MB factory app (both boards) |
 | Runtime | ESP-IDF v6.1 |
 | Inference | `espressif/esp-tflite-micro` 1.4.4 + `espressif/esp-nn` 1.5.0 |
-| Link | UART0, 8N1, 921600 baud, framed binary protocol |
+| Link | UART0, 8N1, 921600 baud (classic-ESP32 limitations re-run at 460800), framed binary protocol |
 | Firmware | [`har6/firmware/`](../har6/firmware/README.md) |
 | Host driver | [`har6/device.py`](../har6/device.py) |
 
 The device does the full integer pipeline itself: frozen training scaler,
 signal quantization, the 12-value statistics branch where the model has one,
 `Invoke()`, and the six int8 logits. Latency is `esp_timer` around
-`interpreter->Invoke()` only, so it excludes UART transfer and host work.
+`interpreter->Invoke()` only, so it excludes UART transfer and host work. The
+Step 1 re-run additionally measures the `signal` and `stats` preprocessing
+spans separately; all three timings exclude UART and host work.
 
 ## ESP32-S3 results
 
@@ -76,6 +78,43 @@ board (same chip revision, 240 MHz, and ESP-IDF/TFLM build) running the
 10-model firmware with the same protocol. `compare_boards.py` checks the
 `.tflite` SHA-256 and parameter/MAC counts on every shared arm.
 
+## Step 1 timing breakdown and seed-42 parity re-run
+
+The limitations study re-ran all ten seed-42 arms on both boards with firmware
+that times the full per-window pipeline in three separate spans:
+
+* `signal`: scaler application plus signal quantization.
+* `stats`: 12-value statistics computation plus quantization, stored as exactly
+  `0` for baseline models that have no statistics input.
+* `Invoke()`: the original latency measurement.
+
+All three exclude UART transfer and host work. The results are in
+[`limitations/seed42/`](limitations/seed42/) and do not replace the committed
+directories above.
+
+| Board | Baud | Signal mean (ms) | Baseline stats mean (ms) | Improved stats mean (ms) | Invoke mean range (ms) |
+|---|---:|---:|---:|---:|---:|
+| ESP32-S3 | 921600 | 0.6548-0.6750 | 0.0000 | 0.0735-0.0970 | 6.45-22.18 |
+| ESP32 | 460800 | 0.7050-0.7679 | 0.0000 | 0.1234-0.1354 | 22.23-169.07 |
+
+Invoke means are within sub-millisecond run-to-run variation of the committed
+rows. On each board all ten `device_logits_*.npy` and all ten
+`device_predictions_*.npy` files are byte-identical to the committed reference
+(20/20 matched per board), confirmed by
+`python -m har6.limitations.verify_seed_parity`. Reports are
+[`har6/results/limitations/seed42_parity_esp32.json`](../har6/results/limitations/seed42_parity_esp32.json)
+and
+[`har6/results/limitations/seed42_parity_esp32s3.json`](../har6/results/limitations/seed42_parity_esp32s3.json).
+
+The classic ESP32 used 460800 baud because its CP210x link dropped bytes at
+921600; the ESP32-S3 completed at the default 921600. UART rate does not enter
+any reported timing. The firmware verifies a host-supplied FNV-1a digest per
+chunk, the host resends only a rejected chunk, and after an unexpected reset it
+reconnects and resumes at the first incomplete chunk, so every accepted window
+is checksum-verified. The re-run writes `device_signal_us_*.npy` and
+`device_stats_us_*.npy` alongside the existing logit, prediction and latency
+arrays, and adds `signal_*` and `stats_*` fields to the CSV and metrics JSON.
+
 ## What the device run shows
 
 1. **Quantized deployment is faithful.** Across all ten models the largest
@@ -111,8 +150,10 @@ board (same chip revision, 240 MHz, and ESP-IDF/TFLM build) running the
 
 ## Integrity checks
 
-* Every chunk carried an FNV-1a checksum over the raw float32 payload; the host
-  aborted on any mismatch, and all chunks passed.
+* Every chunk carries an FNV-1a checksum over the raw float32 payload. The
+  committed runs rejected a mismatch on the host; in the Step 1 re-run the
+  device also checks the host-supplied digest before inference and answers
+  `NAK` so only the failed chunk is resent. Every accepted chunk passed.
 * The device and host predictions agree on ≥ 99.63% of windows for every model.
 * Arena figures are `interpreter->arena_used_bytes()` after
   `AllocateTensors()`; the host requests headroom above the manifest estimate.
@@ -138,6 +179,16 @@ python -m har6.device --port <port> --board esp32 --chunk 8 --arena-kib 64 --ski
 # Rebuild CSV/summary/plots from saved metrics without the board
 python -m har6.device --board esp32s3 --aggregate-only
 
+# Step 1 timing/parity re-run (seed 42; resumable, writes under limitations/)
+python -m har6.device --port <port> --board esp32s3 --baud 921600 --seed 42 `
+  --out device_results/limitations/seed42/esp32s3 --chunk 32 --arena-kib 160 --skip-existing
+python -m har6.device --port <port> --board esp32 --baud 460800 --seed 42 `
+  --out device_results/limitations/seed42/esp32 --chunk 8 --arena-kib 64 --skip-existing
+python -m har6.device --board esp32 --baud 460800 --seed 42 `
+  --out device_results/limitations/seed42/esp32 --chunk 8 --aggregate-only
+python -m har6.limitations.verify_seed_parity --board esp32 --seed 42
+python -m har6.limitations.verify_seed_parity --board esp32s3 --seed 42
+
 # Cross-board tables and figures (reads both boards' saved CSVs)
 python device_results/compare_boards.py
 ```
@@ -149,17 +200,22 @@ python device_results/compare_boards.py
 * `<board>/SUMMARY.md` — generated headline table and integrity notes.
 * `<board>/metrics/<variant>_<model>.json` — full classification metrics,
   latency distribution, artifact hash and device heap/arena figures.
-* `<board>/raw/` — device logits, predictions and per-window latencies.
+* `<board>/raw/` — device logits, predictions and per-window latencies; the
+  limitations re-run adds per-window `signal` and `stats` timing arrays.
 * `<board>/plots/` — accuracy, latency, posture-F1 and per-class-recall figures.
 * `<board>/serial_log.txt` — controller transcript of the most recent session
   (binary payloads omitted).
 * `board_comparison.csv`, `comparison.md`, `plots/` — cross-board tables and
   figures generated by `compare_boards.py`.
+* `limitations/seed42/{esp32,esp32s3}/` — Step 1 timing/parity re-runs with the
+  same layout, plus seed metadata in `device_info.json` and reports in
+  [`har6/results/limitations/`](../har6/results/limitations/).
 
-Each row therefore comes from a full 2,947-window session for that model; the
+Each committed row comes from a full 2,947-window session for that model; the
 accelerators ran under identical firmware per board (240 MHz, no watchdog,
-console disabled), and a lost USB link would have restarted that model rather
-than splicing results.
+console disabled). The Step 1 re-run may resume at the first incomplete chunk
+after a reset, but every accepted chunk has already passed its FNV-1a check, so
+no result is assembled from unverified data.
 
 ## ESP32
 

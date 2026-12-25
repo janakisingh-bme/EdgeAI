@@ -17,6 +17,7 @@ the host.
 ```
 firmware/
   CMakeLists.txt              ESP-IDF project
+  flash.ps1                   seed/baud-aware build and flash helper
   sdkconfig.defaults          shared config (console disabled, 240 MHz)
   sdkconfig.defaults.esp32s3  16 MB flash, 3 MB factory app
   sdkconfig.defaults.esp32    4 MB flash, 3 MB factory app
@@ -28,6 +29,9 @@ firmware/
     embed_models.py           generates model_data.cc/.h at configure time
     patch_tflm.py             relaxes FILL check + esp-nn path for dilated TCN convs
 ```
+
+Build directories (`build-<target>-seed<seed>/`) and their `sdkconfig` files are
+ignored by git; each target/seed pair keeps its own config.
 
 The `.tflite` files and `har6/results/scalers.json` are read by
 `tools/embed_models.py` at configure time and emitted as C arrays into the
@@ -45,35 +49,43 @@ $env:IDF_TOOLS_PATH = 'C:\Users\<you>\.espressif'
 $env:PATH = "C:\Users\<you>\.espressif\python_env\idf6.1_py3.12_env\Scripts;$env:PATH"
 $env:PYTHONUTF8 = '1'
 . $env:IDF_PATH\export.ps1
-Set-Location har6\firmware
 
 # From the repository root: build, flash, and optionally monitor.
 # Each chip target and seed gets its own build directory and sdkconfig.
-.\\har6\\firmware\\flash.ps1 -Target esp32s3 -Port COM8 -Seed 42
-.\\har6\\firmware\\flash.ps1 -Target esp32 -Port COM6 -Seed 42
+# -Baud sets the UART0 protocol baud (default 921600); the host --baud must match.
+.\har6\firmware\flash.ps1 -Target esp32s3 -Port COM8 -Seed 42 -Baud 921600
+.\har6\firmware\flash.ps1 -Target esp32 -Port COM6 -Seed 42 -Baud 460800
 
 # Append -Monitor to stay in the serial monitor after flashing.
-.\\har6\\firmware\\flash.ps1 -Target esp32s3 -Port COM8 -Seed 42 -Monitor
+.\har6\firmware\flash.ps1 -Target esp32s3 -Port COM8 -Seed 42 -Monitor
 ```
 
 Or run `idf.py` manually as below. `HAR6_SEED` selects the artifacts,
 `HAR6_BAUD` selects the UART0 protocol baud rate (default 921600; pass
 `-Baud 460800` to `flash.ps1` on a marginally stable serial link) and
 `SDKCONFIG` keeps one config per target/seed so no `sdkconfig` has to be
-deleted between builds.
+deleted between builds. Note that `-b 460800` on `idf.py flash` is the esptool
+flashing speed, not the protocol rate.
 
 ```powershell
-Set-Location har6\\firmware
-idf.py -B build-esp32s3-seed42 -D HAR6_SEED=42 -D SDKCONFIG=build-esp32s3-seed42/sdkconfig set-target esp32s3
-idf.py -B build-esp32s3-seed42 -D HAR6_SEED=42 -D SDKCONFIG=build-esp32s3-seed42/sdkconfig build
+Set-Location har6\firmware
+idf.py -B build-esp32s3-seed42 -D HAR6_SEED=42 -D HAR6_BAUD=921600 -D SDKCONFIG=build-esp32s3-seed42/sdkconfig set-target esp32s3
+idf.py -B build-esp32s3-seed42 -D HAR6_SEED=42 -D HAR6_BAUD=921600 -D SDKCONFIG=build-esp32s3-seed42/sdkconfig build
 idf.py -B build-esp32s3-seed42 -p COM8 -b 460800 flash
-idf.py -B build-esp32-seed42 -D HAR6_SEED=42 -D SDKCONFIG=build-esp32-seed42/sdkconfig set-target esp32
-idf.py -B build-esp32-seed42 -D HAR6_SEED=42 -D SDKCONFIG=build-esp32-seed42/sdkconfig build
+idf.py -B build-esp32-seed42 -D HAR6_SEED=42 -D HAR6_BAUD=460800 -D SDKCONFIG=build-esp32-seed42/sdkconfig set-target esp32
+idf.py -B build-esp32-seed42 -D HAR6_SEED=42 -D HAR6_BAUD=460800 -D SDKCONFIG=build-esp32-seed42/sdkconfig build
 idf.py -B build-esp32-seed42 -p COM6 -b 460800 flash
 ```
 
 The firmware reports the embedded seed in `INFO`; `har6.device` aborts before
-touching a model if the requested `--seed` does not match it.
+touching a model if the requested `--seed` does not match it. The seed-42
+builds on both boards reproduced every committed logit and prediction
+byte-for-byte (10 logits + 10 predictions per board), with reports in
+[`har6/results/limitations/`](../results/limitations/) and device outputs
+under [`device_results/limitations/seed42/`](../../device_results/limitations/seed42/).
+The classic ESP32 link ran at 460800 baud because its CP210x connection dropped
+bytes at 921600; the ESP32-S3 ran at 921600. UART speed is excluded from the
+measured timings.
 
 ### Optional experimental models
 
@@ -133,8 +145,8 @@ previously reported experimental checkpoints until trained and measured.
   `DEPTHWISE_CONV_2D`, reserving the staging area directly behind esp-nn's own
   scratch so the arena grows by one buffer instead of two.  The patched path is
   only taken when `dilation_width_factor > 1` and the height dilation is 1, so
-  every unit-dilation depthwise model keeps its original fast path; on-device
-  agreement with the host int8 reference stays at 1.0000.
+  every unit-dilation depthwise model keeps its original fast path; device
+  logits stay byte-identical to the unpatched reference path.
 * The task watchdog is not started (`CONFIG_ESP_TASK_WDT_INIT=n`).  Even the
   slowest model is now ~22 ms per window, but the watchdog stays disabled so no
   background logging can perturb the invocation being timed.
@@ -175,8 +187,8 @@ before the handshake.
 | device → host | `INFO <board> idf=<ver> models=<n> heap=<b> psram=<b> rst=<reason> seed=<seed>`, `MODEL <i> <name> <bytes>` …, `ENDINFO` | inventory |
 | host → device | `R <index> <windows> <chunk> <arena_kib>` | run one model |
 | device → host | `SEND` | ready for raw float32 windows |
-| host ? device | `uint32 <expected_fnv1a>` + `chunk` ? 128 ? 6 `float32` | little-endian digest followed by raw test windows |
-| device ? host | `CHK <fnv1a>` or `NAK <short_read|checksum> <n>` | checksum accepted, or resend the same chunk |
+| host → device | `uint32 <expected_fnv1a>` + `chunk` × 128 × 6 `float32` | little-endian digest followed by raw test windows |
+| device → host | `CHK <fnv1a>` or `NAK <short_read|checksum> <n>` | checksum accepted, or resend the same chunk |
 | device → host | `RES <count>` + `int8[count*6]` logits + `uint32[count]` signal µs + `uint32[count]` stats µs + `uint32[count]` invoke µs | chunk results |
 | device → host | `NEXT` | chunk complete |
 | device → host | `DONE <arena_used> <free_heap> <elapsed_ms> <processed>` | model complete |

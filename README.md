@@ -25,6 +25,16 @@ the int8 logits are byte-identical to the ESP32-S3's on all 29,470 windows, at
 3.4-7.7x the latency. Those measured device results are in
 [`device_results/`](device_results/README.md).
 
+A follow-up limitations study adds separate per-window `signal` and `stats`
+timings alongside `Invoke()`, and makes the firmware seed-parameterized
+(`HAR6_SEED`). Rebuilding seed 42 on both boards reproduced every device logit
+and prediction byte-for-byte; the extra preprocessing takes about 0.65-0.77 ms
+for signal scaling/quantization and 0.07-0.14 ms for the improved models'
+statistics branch. The Step 1 evidence is in
+[`har6/results/limitations/STEP1.md`](har6/results/limitations/STEP1.md) and
+the new device output is in
+[`device_results/limitations/seed42/`](device_results/limitations/seed42/).
+
 ## Dataset and input
 
 The training script expects the extracted UCI-HAR dataset at
@@ -182,10 +192,12 @@ python sitting_bias_experiment.py
 ### Real-device speed and RAM
 
 Real-device latency and peak RAM for the **nine-channel** models have not yet
-been measured. The six-channel `har6` models were measured on an ESP32-S3; see
-[`device_results/`](device_results/README.md). Host timings are not a valid
-substitute for device measurements, so the nine-channel numbers remain
-deferred until those models are deployed.
+been measured. The six-channel `har6` models were measured on both an ESP32-S3
+and a classic ESP32, including a seed-42 rerun with separate `signal`, `stats`
+and `Invoke()` timings; see [`device_results/`](device_results/README.md) and
+[`device_results/limitations/seed42/`](device_results/limitations/seed42/).
+Host timings are not a valid substitute for device measurements, so the
+nine-channel numbers remain deferred until those models are deployed.
 
 ## Full classification reports and confusion matrices
 

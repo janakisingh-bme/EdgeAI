@@ -9,7 +9,8 @@ question honestly:
 > and latency be cut without giving accuracy back?
 
 The existing nine-channel experiments in the repository root are untouched.
-Everything here lives under `har6/` and writes only under `har6/results/`.
+Everything here lives under `har6/` and writes host outputs under
+`har6/results/`; device measurements live under `device_results/`.
 
 ## Why six channels
 
@@ -361,7 +362,7 @@ pinned dependencies used by the tests and HAR6 UART runner:
 
 ```bash
 python -m venv .venv
-. .venv/bin/activate  # Windows PowerShell: .venv\\Scripts\\Activate.ps1
+. .venv/bin/activate  # Windows PowerShell: .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 python -m pytest har6/tests -q
 ```
@@ -381,14 +382,20 @@ har6/
   metrics.py   classification metrics, McNemar, bias fitting
   verify.py    flatbuffer, dilation, int8 and arena gates
   cli.py       smoke / sweep / run / aggregate / status / verify
+  device.py    UART host driver and device-result aggregator
+  limitations/ limitations-follow-up scripts (seed parity check)
   tests/       unit and artifact tests
-  results/     committed metrics, manifests, plots and TFLite artifacts
+  results/     committed metrics, manifests, plots and TFLite artifacts;
+               limitations/ holds the Step 0/1 records and parity reports
+  firmware/    ESP-IDF firmware (see firmware/README.md)
 ```
 
-Device results for the ESP32-S3 are captured separately from the same exported
-artifacts; no host number is presented as a device number. The full device
-tables, per-window latencies, plots and serial transcript are in
-[`device_results/`](../device_results/README.md).
+Device results for the ESP32-S3 and classic ESP32 are captured separately from
+the same exported artifacts; no host number is presented as a device number.
+The full device tables, per-window latencies, plots and serial transcripts are
+in [`device_results/`](../device_results/README.md), and the seed-42 timing and
+parity re-run is under
+[`device_results/limitations/seed42/`](../device_results/limitations/seed42/).
 
 ## On-device results
 
@@ -429,4 +436,63 @@ so its logging cannot perturb these latency measurements. All ten arms were
 also measured on a classic ESP32; see
 [`device_results/`](../device_results/README.md) for both boards and the
 side-by-side comparison.
+
+## Limitations follow-up (Step 1 complete)
+
+The first limitations step separates device preprocessing from inference timing
+and removes the hard-coded seed-42 firmware paths:
+
+* `har6/firmware` measures `signal` (scaler + quantization), `stats` (12-value
+  statistics + quantization; exactly `0` for baseline models) and `Invoke()`
+  with separate `esp_timer` spans, all excluding UART and host work.
+* `HAR6_SEED` is a CMake cache variable (default `42`) used by all ten model
+  paths, `INFO` reports `seed=<N>`, and `har6.device` aborts if `--seed` differs
+  from the firmware. Each target/seed gets its own build directory and
+  `sdkconfig`; `flash.ps1` also accepts `-Baud`.
+* `har6.device` saves `raw/device_{signal,stats,latency}_us_*.npy` and matching
+  summary fields. The device verifies a host-supplied FNV-1a digest per chunk,
+  answers `NAK` for a short/corrupt chunk so only that chunk is resent, treats a
+  `READY` heartbeat during a run as a reset, and resumes from an atomic
+  checkpoint at the first incomplete chunk.
+* `python -m har6.limitations.verify_seed_parity --board <board> --seed 42`
+  compares every new logit/prediction array byte-for-byte with
+  `device_results/<board>/raw/`.
+
+Seed-42 full runs (10 models × 2,947 windows per board) passed parity **20/20**
+on both boards:
+
+| Board | Baud | Signal mean (ms) | Baseline stats (ms) | Improved stats (ms) | Invoke mean range (ms) | Parity |
+|---|---:|---:|---:|---:|---:|---|
+| ESP32 | 460800 | 0.7050-0.7679 | 0.0000 | 0.1234-0.1354 | 22.23-169.07 | 20/20 MATCH |
+| ESP32-S3 | 921600 | 0.6548-0.6750 | 0.0000 | 0.0735-0.0970 | 6.45-22.18 | 20/20 MATCH |
+
+The classic ESP32 ran at 460800 baud because its CP210x link dropped bytes at
+921600; the ESP32-S3 ran at 921600. UART speed is excluded from all timings and
+does not affect logit parity. Full evidence and commands are in
+[`results/limitations/STEP1.md`](results/limitations/STEP1.md); parity reports
+are
+[`results/limitations/seed42_parity_esp32.json`](results/limitations/seed42_parity_esp32.json)
+and
+[`results/limitations/seed42_parity_esp32s3.json`](results/limitations/seed42_parity_esp32s3.json).
+Energy measurement remains **OPEN** and is not estimated.
+
+Reproduce the seed-42 timing/parity check:
+
+```powershell
+$env:PYTHONUTF8 = '1'
+$env:PYTHONPATH = (Get-Location).Path
+
+powershell -NoProfile -ExecutionPolicy Bypass -File har6/firmware/flash.ps1 `
+  -Target esp32s3 -Port COM8 -Seed 42 -Baud 921600
+powershell -NoProfile -ExecutionPolicy Bypass -File har6/firmware/flash.ps1 `
+  -Target esp32 -Port COM6 -Seed 42 -Baud 460800
+
+python -m har6.device --port COM8 --board esp32s3 --baud 921600 --seed 42 `
+  --out device_results/limitations/seed42/esp32s3 --chunk 32 --arena-kib 160 --skip-existing
+python -m har6.device --port COM6 --board esp32 --baud 460800 --seed 42 `
+  --out device_results/limitations/seed42/esp32 --chunk 8 --arena-kib 64 --skip-existing
+
+python -m har6.limitations.verify_seed_parity --board esp32 --seed 42
+python -m har6.limitations.verify_seed_parity --board esp32s3 --seed 42
+```
 
