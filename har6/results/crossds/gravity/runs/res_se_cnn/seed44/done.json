@@ -1,0 +1,18 @@
+{
+  "variant": "gravity_baseline",
+  "model": "res_se_cnn",
+  "seed": 44,
+  "epochs": 30,
+  "class_weight": 1.0,
+  "bias": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "train_seconds": 63.35664224624634,
+  "params": 21662,
+  "wall_seconds": 68.09575700759888
+}

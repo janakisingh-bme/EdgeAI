@@ -1,0 +1,18 @@
+{
+  "variant": "gravity_baseline",
+  "model": "ms_dws_tcn",
+  "seed": 42,
+  "epochs": 30,
+  "class_weight": 1.0,
+  "bias": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "train_seconds": 151.40763998031616,
+  "params": 15190,
+  "wall_seconds": 157.90149641036987
+}

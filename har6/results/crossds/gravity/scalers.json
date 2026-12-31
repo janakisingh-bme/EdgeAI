@@ -1,0 +1,35 @@
+{
+  "channels": [
+    "vertical_linear_acc",
+    "horizontal_linear_acc_mag",
+    "total_acc_mag_minus_1",
+    "vertical_gyro",
+    "horizontal_gyro_mag",
+    "gyro_mag"
+  ],
+  "signal_mean": [
+    0.03527900576591492,
+    0.09360657632350922,
+    0.032327670603990555,
+    0.00013479722838383168,
+    0.26652786135673523,
+    0.3876795172691345
+  ],
+  "signal_scale": [
+    0.2654545307159424,
+    0.11816194653511047,
+    0.20638415217399597,
+    0.4258095920085907,
+    0.3526553213596344,
+    0.47583749890327454
+  ],
+  "gravity_filter": {
+    "type": "butterworth",
+    "btype": "low",
+    "order": 3,
+    "cutoff_hz": 0.3,
+    "sampling_rate_hz": 50.0,
+    "causal": true
+  },
+  "fit_split": "UCI-HAR official training subjects only"
+}

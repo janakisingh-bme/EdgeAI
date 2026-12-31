@@ -1,0 +1,7 @@
+{
+  "variant": "gravity_baseline",
+  "model": "ms_dws_tcn",
+  "seed": 44,
+  "epochs": 30,
+  "class_weight": 1.0
+}

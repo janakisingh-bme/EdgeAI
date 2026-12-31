@@ -1,0 +1,7 @@
+{
+  "variant": "gravity_baseline",
+  "model": "cnn_gru",
+  "seed": 43,
+  "epochs": 30,
+  "class_weight": 1.0
+}

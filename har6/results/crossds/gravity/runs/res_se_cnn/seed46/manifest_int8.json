@@ -1,0 +1,34 @@
+{
+  "inputs": [
+    {
+      "name": "serving_default_signal:0",
+      "shape": [
+        1,
+        128,
+        6
+      ],
+      "dtype": "int8",
+      "quantization": [
+        0.061955299228429794,
+        -11
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "name": "StatefulPartitionedCall_1:0",
+      "shape": [
+        1,
+        6
+      ],
+      "dtype": "int8",
+      "quantization": [
+        0.00390625,
+        -128
+      ]
+    }
+  ],
+  "params": 21662,
+  "size_bytes": 52472,
+  "epochs": 30
+}
