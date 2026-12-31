@@ -1,0 +1,3685 @@
+{
+  "n_expected_tflite": 100,
+  "n_found_tflite": 100,
+  "tflite_all_present": true,
+  "manifests_all_present_and_shapes_ok": true,
+  "scalers_channels_ok": true,
+  "protocol": {
+    "path": "har6\\results\\crossds\\realworld\\PROTOCOL.md",
+    "exists": true,
+    "sha256": "71eb7f3ce3065688c891db9c0e84ac4cfbab379d4f43fee1d5e9ffe260634456"
+  },
+  "tflite": [
+    {
+      "family": "gravity",
+      "model": "dws_cnn",
+      "seed": 42,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dws_cnn\\seed42\\float32.tflite",
+      "exists": true,
+      "size_bytes": 56712,
+      "sha256": "34af6ffed09edd7f0a84ecefac5b28e2277705e0fa975ccbbba1bba57e177036"
+    },
+    {
+      "family": "gravity",
+      "model": "dws_cnn",
+      "seed": 42,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dws_cnn\\seed42\\int8.tflite",
+      "exists": true,
+      "size_bytes": 31608,
+      "sha256": "49827ee8dfa03cc5606f47561d85a2b1bf754605fa34c7fc4bda209b2ba4b153"
+    },
+    {
+      "family": "gravity",
+      "model": "dws_cnn",
+      "seed": 43,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dws_cnn\\seed43\\float32.tflite",
+      "exists": true,
+      "size_bytes": 56776,
+      "sha256": "ee272deed12d29db3f2564765911dc52b51b32d830b514fe0ceb4dbe174c7095"
+    },
+    {
+      "family": "gravity",
+      "model": "dws_cnn",
+      "seed": 43,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dws_cnn\\seed43\\int8.tflite",
+      "exists": true,
+      "size_bytes": 31664,
+      "sha256": "8b24c7ce2b6f4c6e1202f602678ea59caaf183adede7da0995f9794ddbb6c6cb"
+    },
+    {
+      "family": "gravity",
+      "model": "dws_cnn",
+      "seed": 44,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dws_cnn\\seed44\\float32.tflite",
+      "exists": true,
+      "size_bytes": 56776,
+      "sha256": "f7ca41ebd6d80fddf4e8f1297edbf31b5ba373771e8f2fbb5c71f1d1bac1ba56"
+    },
+    {
+      "family": "gravity",
+      "model": "dws_cnn",
+      "seed": 44,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dws_cnn\\seed44\\int8.tflite",
+      "exists": true,
+      "size_bytes": 31664,
+      "sha256": "d9692c21faa3f6363e0ab6e5e02e183e6460f34a3c0f0e180857d5dcf727e03e"
+    },
+    {
+      "family": "gravity",
+      "model": "dws_cnn",
+      "seed": 45,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dws_cnn\\seed45\\float32.tflite",
+      "exists": true,
+      "size_bytes": 56840,
+      "sha256": "018666449bc81f230c09392ef0d8aec1947b6eb36534393a5f8e8801bdffc358"
+    },
+    {
+      "family": "gravity",
+      "model": "dws_cnn",
+      "seed": 45,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dws_cnn\\seed45\\int8.tflite",
+      "exists": true,
+      "size_bytes": 31744,
+      "sha256": "1648a7a5586f025d3380283a29cde435417d730357531dee046c7432e1fca4c7"
+    },
+    {
+      "family": "gravity",
+      "model": "dws_cnn",
+      "seed": 46,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dws_cnn\\seed46\\float32.tflite",
+      "exists": true,
+      "size_bytes": 56872,
+      "sha256": "14ef07c46c31c11d8c44a413f88c48d12f7ed4bbe090d79832bcc75460d7875a"
+    },
+    {
+      "family": "gravity",
+      "model": "dws_cnn",
+      "seed": 46,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dws_cnn\\seed46\\int8.tflite",
+      "exists": true,
+      "size_bytes": 31784,
+      "sha256": "e47e35d3e38899d0c92f85090e6ba5632d5202a226fa560671b305e85998015b"
+    },
+    {
+      "family": "gravity",
+      "model": "res_se_cnn",
+      "seed": 42,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\res_se_cnn\\seed42\\float32.tflite",
+      "exists": true,
+      "size_bytes": 100920,
+      "sha256": "874944df87bf618347f82df40bbcf3b7e52565c0a7e14de81139376ac1c1048a"
+    },
+    {
+      "family": "gravity",
+      "model": "res_se_cnn",
+      "seed": 42,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\res_se_cnn\\seed42\\int8.tflite",
+      "exists": true,
+      "size_bytes": 52384,
+      "sha256": "6b66f08f4ac4636880a56ac9815d3d40601456c2b334c9f41b890a3f4f256d0a"
+    },
+    {
+      "family": "gravity",
+      "model": "res_se_cnn",
+      "seed": 43,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\res_se_cnn\\seed43\\float32.tflite",
+      "exists": true,
+      "size_bytes": 100964,
+      "sha256": "b6fe21a100390c78917c65ccd8e281c0b6128020427b6e01be431f15361dfd04"
+    },
+    {
+      "family": "gravity",
+      "model": "res_se_cnn",
+      "seed": 43,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\res_se_cnn\\seed43\\int8.tflite",
+      "exists": true,
+      "size_bytes": 52424,
+      "sha256": "1b6d204327111c2244183d5147af06958125f8df567b9adec33abe7e0400db8f"
+    },
+    {
+      "family": "gravity",
+      "model": "res_se_cnn",
+      "seed": 44,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\res_se_cnn\\seed44\\float32.tflite",
+      "exists": true,
+      "size_bytes": 100984,
+      "sha256": "63a22b5d01d08fe025e1be407e91b178435eb47ee1593efb78ff6d6eb3349e74"
+    },
+    {
+      "family": "gravity",
+      "model": "res_se_cnn",
+      "seed": 44,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\res_se_cnn\\seed44\\int8.tflite",
+      "exists": true,
+      "size_bytes": 52448,
+      "sha256": "9a913de924d48627d53af7ce3250c202129d9408f3df0fc4636c838c7778e522"
+    },
+    {
+      "family": "gravity",
+      "model": "res_se_cnn",
+      "seed": 45,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\res_se_cnn\\seed45\\float32.tflite",
+      "exists": true,
+      "size_bytes": 101004,
+      "sha256": "8020983504b1dcc47d80c60a6cd36d547d195fab61e41d755ceac6392399eba4"
+    },
+    {
+      "family": "gravity",
+      "model": "res_se_cnn",
+      "seed": 45,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\res_se_cnn\\seed45\\int8.tflite",
+      "exists": true,
+      "size_bytes": 52472,
+      "sha256": "a6d2d804bb7a0bfd76d7df60f5f5b057b525c6d363b01bd651d330a2847f99b5"
+    },
+    {
+      "family": "gravity",
+      "model": "res_se_cnn",
+      "seed": 46,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\res_se_cnn\\seed46\\float32.tflite",
+      "exists": true,
+      "size_bytes": 101004,
+      "sha256": "30b7482047e1dccf6d8bbfb7c125fbf556f72fdbd4cb296921cb7dd10fe2584a"
+    },
+    {
+      "family": "gravity",
+      "model": "res_se_cnn",
+      "seed": 46,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\res_se_cnn\\seed46\\int8.tflite",
+      "exists": true,
+      "size_bytes": 52472,
+      "sha256": "8c8c3e3b6d2a86a5f8f433eca8c021941e112ebe6f96e65e0009464f158fd5b8"
+    },
+    {
+      "family": "gravity",
+      "model": "cnn_gru",
+      "seed": 42,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\cnn_gru\\seed42\\float32.tflite",
+      "exists": true,
+      "size_bytes": 117608,
+      "sha256": "440ce170f98e5590d4c831e600d1addba95e33053419b5b7358390f34ea85036"
+    },
+    {
+      "family": "gravity",
+      "model": "cnn_gru",
+      "seed": 42,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\cnn_gru\\seed42\\int8.tflite",
+      "exists": true,
+      "size_bytes": 93696,
+      "sha256": "672921b3919e47741dd924b3ca1eac6a346727a179b7c41e3486293332be532f"
+    },
+    {
+      "family": "gravity",
+      "model": "cnn_gru",
+      "seed": 43,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\cnn_gru\\seed43\\float32.tflite",
+      "exists": true,
+      "size_bytes": 117808,
+      "sha256": "3b12fc5818a537dc9c36b6d1749d4de09ea72162205b04db52225ef7e90277a2"
+    },
+    {
+      "family": "gravity",
+      "model": "cnn_gru",
+      "seed": 43,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\cnn_gru\\seed43\\int8.tflite",
+      "exists": true,
+      "size_bytes": 93856,
+      "sha256": "3c7f74f32bda3080bd04228dfdc1236d7796ec8cbba7882bdbecc9c98d7bbd51"
+    },
+    {
+      "family": "gravity",
+      "model": "cnn_gru",
+      "seed": 44,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\cnn_gru\\seed44\\float32.tflite",
+      "exists": true,
+      "size_bytes": 117808,
+      "sha256": "69f8c853d61c59d0f765fed4d04a7f6556477d486770fc9ba554094eaeedf3f4"
+    },
+    {
+      "family": "gravity",
+      "model": "cnn_gru",
+      "seed": 44,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\cnn_gru\\seed44\\int8.tflite",
+      "exists": true,
+      "size_bytes": 93856,
+      "sha256": "b9f1d7efd733c411a53cbfebf6246f98b8b41d5f6c92168b5ac5b5208d0f4c3d"
+    },
+    {
+      "family": "gravity",
+      "model": "cnn_gru",
+      "seed": 45,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\cnn_gru\\seed45\\float32.tflite",
+      "exists": true,
+      "size_bytes": 117808,
+      "sha256": "fc0bad103a11813cb40787f2fccae13e59b051008202ac0004c6f9164fd42f97"
+    },
+    {
+      "family": "gravity",
+      "model": "cnn_gru",
+      "seed": 45,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\cnn_gru\\seed45\\int8.tflite",
+      "exists": true,
+      "size_bytes": 93856,
+      "sha256": "2e787b8937704862da94d4b0b824a56e3c12037100c12af803aafc5710eac0db"
+    },
+    {
+      "family": "gravity",
+      "model": "cnn_gru",
+      "seed": 46,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\cnn_gru\\seed46\\float32.tflite",
+      "exists": true,
+      "size_bytes": 117808,
+      "sha256": "0454768ef660260b660eda0fa200e6d9f54b7147894ee785cfcbe56063cf594f"
+    },
+    {
+      "family": "gravity",
+      "model": "cnn_gru",
+      "seed": 46,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\cnn_gru\\seed46\\int8.tflite",
+      "exists": true,
+      "size_bytes": 93856,
+      "sha256": "4f5a7356567663ad0315f165b0b59bd4a370cd58ca41b1aac0cc944232d6c3fa"
+    },
+    {
+      "family": "gravity",
+      "model": "dilated_tcn",
+      "seed": 42,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dilated_tcn\\seed42\\float32.tflite",
+      "exists": true,
+      "size_bytes": 127164,
+      "sha256": "0cb1dce46b78c4fef344964023f058e89021b4bbe030db7b0930b6d40e298cb9"
+    },
+    {
+      "family": "gravity",
+      "model": "dilated_tcn",
+      "seed": 42,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dilated_tcn\\seed42\\int8.tflite",
+      "exists": true,
+      "size_bytes": 64520,
+      "sha256": "f95d033224819f3a1828e6c98b731f7f715facfc4debc5fec0d08c6e47d63b03"
+    },
+    {
+      "family": "gravity",
+      "model": "dilated_tcn",
+      "seed": 43,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dilated_tcn\\seed43\\float32.tflite",
+      "exists": true,
+      "size_bytes": 127236,
+      "sha256": "ec49598f715b70dcdea04d292a55a9640a93329dca5140162760d29346c4d01b"
+    },
+    {
+      "family": "gravity",
+      "model": "dilated_tcn",
+      "seed": 43,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dilated_tcn\\seed43\\int8.tflite",
+      "exists": true,
+      "size_bytes": 64600,
+      "sha256": "0bdac0becd55ab07a181c2bfd46031893fbb2563010998dca1fb115bd72da47c"
+    },
+    {
+      "family": "gravity",
+      "model": "dilated_tcn",
+      "seed": 44,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dilated_tcn\\seed44\\float32.tflite",
+      "exists": true,
+      "size_bytes": 127236,
+      "sha256": "7033c6e1136ed6ea6e60a4613c17b0fc91e7b3f41a9c930bbcdfb36e8fcf6afb"
+    },
+    {
+      "family": "gravity",
+      "model": "dilated_tcn",
+      "seed": 44,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dilated_tcn\\seed44\\int8.tflite",
+      "exists": true,
+      "size_bytes": 64600,
+      "sha256": "8aeccb4bdbd5ce1df3bc7d61c6ca448404827c60c9228f7de20b7fed262352b8"
+    },
+    {
+      "family": "gravity",
+      "model": "dilated_tcn",
+      "seed": 45,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dilated_tcn\\seed45\\float32.tflite",
+      "exists": true,
+      "size_bytes": 127236,
+      "sha256": "7b7d65187a97addebe615a622dcb5eecfab1972a38873c733f3c2efa0f5f3a02"
+    },
+    {
+      "family": "gravity",
+      "model": "dilated_tcn",
+      "seed": 45,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dilated_tcn\\seed45\\int8.tflite",
+      "exists": true,
+      "size_bytes": 64600,
+      "sha256": "a2ca8b31dccf5c873088bcf1cd2d7096d230eb59f707b1a4bd8a5ee2ad4ed61e"
+    },
+    {
+      "family": "gravity",
+      "model": "dilated_tcn",
+      "seed": 46,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dilated_tcn\\seed46\\float32.tflite",
+      "exists": true,
+      "size_bytes": 127412,
+      "sha256": "0024862db06d39c0fee44b9bc51b549b674ad2354251cf5d34bd4a9a98c2cf65"
+    },
+    {
+      "family": "gravity",
+      "model": "dilated_tcn",
+      "seed": 46,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dilated_tcn\\seed46\\int8.tflite",
+      "exists": true,
+      "size_bytes": 64792,
+      "sha256": "8e0eb22454ceef37946a3cb0f87c967c57a1423eb74b06db9116bdf613ba48fb"
+    },
+    {
+      "family": "gravity",
+      "model": "ms_dws_tcn",
+      "seed": 42,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\ms_dws_tcn\\seed42\\float32.tflite",
+      "exists": true,
+      "size_bytes": 82160,
+      "sha256": "ff4243dba9c979b5ca3375d4c54ee1b4132735833e452caee688f5329d26a97d"
+    },
+    {
+      "family": "gravity",
+      "model": "ms_dws_tcn",
+      "seed": 42,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\ms_dws_tcn\\seed42\\int8.tflite",
+      "exists": true,
+      "size_bytes": 48304,
+      "sha256": "c5ff6fbb973e6fd9383484b5e986b80be21421dbeca891baab59b4b3926c63ab"
+    },
+    {
+      "family": "gravity",
+      "model": "ms_dws_tcn",
+      "seed": 43,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\ms_dws_tcn\\seed43\\float32.tflite",
+      "exists": true,
+      "size_bytes": 82184,
+      "sha256": "70a9afdd31ade2a1c86220d91e0b0d4bc8da1219eb49c3965f0f7b44bbd301b6"
+    },
+    {
+      "family": "gravity",
+      "model": "ms_dws_tcn",
+      "seed": 43,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\ms_dws_tcn\\seed43\\int8.tflite",
+      "exists": true,
+      "size_bytes": 48312,
+      "sha256": "40f0b951cc3ccb5c9f22694843c37cdc5e980cac491eca23edd78c6b934bf8a0"
+    },
+    {
+      "family": "gravity",
+      "model": "ms_dws_tcn",
+      "seed": 44,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\ms_dws_tcn\\seed44\\float32.tflite",
+      "exists": true,
+      "size_bytes": 82224,
+      "sha256": "d686084dd598ae337f87b7676db5d52c5159dd4f15f3a51cdae6806687d104fd"
+    },
+    {
+      "family": "gravity",
+      "model": "ms_dws_tcn",
+      "seed": 44,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\ms_dws_tcn\\seed44\\int8.tflite",
+      "exists": true,
+      "size_bytes": 48352,
+      "sha256": "613e804f6e990ff9a91d49f208347c4df5a4113691620766c8464a5382f0a720"
+    },
+    {
+      "family": "gravity",
+      "model": "ms_dws_tcn",
+      "seed": 45,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\ms_dws_tcn\\seed45\\float32.tflite",
+      "exists": true,
+      "size_bytes": 82224,
+      "sha256": "f5b2d471b05816fd3c20bcd19bdfb055c1f927fc2478dfafef15c7df17f128db"
+    },
+    {
+      "family": "gravity",
+      "model": "ms_dws_tcn",
+      "seed": 45,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\ms_dws_tcn\\seed45\\int8.tflite",
+      "exists": true,
+      "size_bytes": 48352,
+      "sha256": "85f6489685db71e95c4d5d16d0f40cf762e979d54e9448500990cb4a8ef699c9"
+    },
+    {
+      "family": "gravity",
+      "model": "ms_dws_tcn",
+      "seed": 46,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\ms_dws_tcn\\seed46\\float32.tflite",
+      "exists": true,
+      "size_bytes": 82224,
+      "sha256": "46fa5bde7404a6c45ab05c65faf750e15746637da6f80d118f6d806c32d92ef0"
+    },
+    {
+      "family": "gravity",
+      "model": "ms_dws_tcn",
+      "seed": 46,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\ms_dws_tcn\\seed46\\int8.tflite",
+      "exists": true,
+      "size_bytes": 48352,
+      "sha256": "1619ee0ac5bd0e3f7d53ec6f938a4484c4794af4e824d397d32b9637a121f860"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dws_cnn",
+      "seed": 42,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\dws_cnn\\seed42\\float32.tflite",
+      "exists": true,
+      "size_bytes": 57116,
+      "sha256": "e933117f87a9bde32f9e9b95a648c5be371382131fdf23d38e79e89e7c1318c7"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dws_cnn",
+      "seed": 42,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\dws_cnn\\seed42\\int8.tflite",
+      "exists": true,
+      "size_bytes": 32000,
+      "sha256": "1545cebf1e349426e57981382f9991cd92e7e6c0ac6430c1b174213c0c87e824"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dws_cnn",
+      "seed": 43,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\dws_cnn\\seed43\\float32.tflite",
+      "exists": true,
+      "size_bytes": 57180,
+      "sha256": "393fcd2b3edc2963b1021d84a2f7563010278a1cd2943cf506068f7df8207f0a"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dws_cnn",
+      "seed": 43,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\dws_cnn\\seed43\\int8.tflite",
+      "exists": true,
+      "size_bytes": 32080,
+      "sha256": "8588e47cd56837f7c8f557d04b21b1ccf7819da7d473b53e75dc05385483e3c0"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dws_cnn",
+      "seed": 44,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\dws_cnn\\seed44\\float32.tflite",
+      "exists": true,
+      "size_bytes": 57180,
+      "sha256": "4803ab4e43229ce22e92c5e21b6690c133d1832dfe2e8891059c88c5eb88f179"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dws_cnn",
+      "seed": 44,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\dws_cnn\\seed44\\int8.tflite",
+      "exists": true,
+      "size_bytes": 32080,
+      "sha256": "e33a8fb7e5755f7fa55486e094caa654dd6852a2c0c965832c3b794a54f803a4"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dws_cnn",
+      "seed": 45,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\dws_cnn\\seed45\\float32.tflite",
+      "exists": true,
+      "size_bytes": 57244,
+      "sha256": "f1c1cd293b283a47f48e6c93b86dd2cab67dd61bc270e08218faa80434e8734f"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dws_cnn",
+      "seed": 45,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\dws_cnn\\seed45\\int8.tflite",
+      "exists": true,
+      "size_bytes": 32112,
+      "sha256": "0afd1ea2ce3f6f5492153096a936352f8fd02739224a45d20bf19154fd1965dd"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dws_cnn",
+      "seed": 46,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\dws_cnn\\seed46\\float32.tflite",
+      "exists": true,
+      "size_bytes": 57276,
+      "sha256": "aee758d3f26ad01293139992e82a15ffa66751afd1c8a7141a4617ef1a8e55cf"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dws_cnn",
+      "seed": 46,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\dws_cnn\\seed46\\int8.tflite",
+      "exists": true,
+      "size_bytes": 32128,
+      "sha256": "d0766490731790a44f5af92a5f182f1d2107637ee65aea491dbf7eedc314166c"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "res_se_cnn",
+      "seed": 42,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\res_se_cnn\\seed42\\float32.tflite",
+      "exists": true,
+      "size_bytes": 101524,
+      "sha256": "933d8dae3fe7eb366e65304791de6cbe2a86a316ce2edad85705716ab7b77a32"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "res_se_cnn",
+      "seed": 42,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\res_se_cnn\\seed42\\int8.tflite",
+      "exists": true,
+      "size_bytes": 52912,
+      "sha256": "1f3808bbbcf04966f1ad58f5a76ec4c4598f8be164b239f891ceb55a5379104f"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "res_se_cnn",
+      "seed": 43,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\res_se_cnn\\seed43\\float32.tflite",
+      "exists": true,
+      "size_bytes": 101568,
+      "sha256": "4ed19137dc1cf0bd22fe6b7fff3373c495f571a9dac0e575688195ab35acc630"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "res_se_cnn",
+      "seed": 43,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\res_se_cnn\\seed43\\int8.tflite",
+      "exists": true,
+      "size_bytes": 52952,
+      "sha256": "2d8bbe8741c489c2eae90c8712b29ba40faca688768f31cbf1abe7b94688f1b1"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "res_se_cnn",
+      "seed": 44,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\res_se_cnn\\seed44\\float32.tflite",
+      "exists": true,
+      "size_bytes": 101588,
+      "sha256": "d9330afa480955cd0602b39c8c49f0e7eece89484759268fbcd459e217b78dc0"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "res_se_cnn",
+      "seed": 44,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\res_se_cnn\\seed44\\int8.tflite",
+      "exists": true,
+      "size_bytes": 52968,
+      "sha256": "f66a8e741d8dc69d7731b9c24a3df62e65c9200b9555d852695747bdfe31df41"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "res_se_cnn",
+      "seed": 45,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\res_se_cnn\\seed45\\float32.tflite",
+      "exists": true,
+      "size_bytes": 101608,
+      "sha256": "cb9fc313a58e31d3dc314288a79d56bfc6b6a088ad3a79dff0c77507a37fb4ef"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "res_se_cnn",
+      "seed": 45,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\res_se_cnn\\seed45\\int8.tflite",
+      "exists": true,
+      "size_bytes": 52984,
+      "sha256": "bba2864ffab72931fb09ec6aa031c1deef7908eebb5de093c9f6c92e9abe13ca"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "res_se_cnn",
+      "seed": 46,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\res_se_cnn\\seed46\\float32.tflite",
+      "exists": true,
+      "size_bytes": 101608,
+      "sha256": "8831b1bee097b37e06ac374c6056558900881876985b838a73f4c3e2f63d143a"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "res_se_cnn",
+      "seed": 46,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\res_se_cnn\\seed46\\int8.tflite",
+      "exists": true,
+      "size_bytes": 52984,
+      "sha256": "ce8dca41c0a3e016854adb0ddce452d7649067282ba14065ad1eeccdc581ae1e"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "cnn_gru",
+      "seed": 42,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\cnn_gru\\seed42\\float32.tflite",
+      "exists": true,
+      "size_bytes": 118212,
+      "sha256": "1b939668dd65fe894b420dd9ad836559f58a84262be208428dad428b02395690"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "cnn_gru",
+      "seed": 42,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\cnn_gru\\seed42\\int8.tflite",
+      "exists": true,
+      "size_bytes": 94312,
+      "sha256": "bd85d6cede95455a4ce11ae07b769f6218d7b09d4737bdffcb5103bc604cdca0"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "cnn_gru",
+      "seed": 43,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\cnn_gru\\seed43\\float32.tflite",
+      "exists": true,
+      "size_bytes": 118408,
+      "sha256": "ae43f0ccafa6cc317df549f677ce6850cd2be929e93d55d3fac11a464bb50b30"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "cnn_gru",
+      "seed": 43,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\cnn_gru\\seed43\\int8.tflite",
+      "exists": true,
+      "size_bytes": 93936,
+      "sha256": "10c6ae5a47b21ac05091d842cdc60291cc4fd5010cf4150b6d01438612c4c002"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "cnn_gru",
+      "seed": 44,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\cnn_gru\\seed44\\float32.tflite",
+      "exists": true,
+      "size_bytes": 118408,
+      "sha256": "7e3dbda1970b5bbbf16eee5190ba9cd45e8fd087cbf58ed30e5460aa4be5a693"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "cnn_gru",
+      "seed": 44,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\cnn_gru\\seed44\\int8.tflite",
+      "exists": true,
+      "size_bytes": 94712,
+      "sha256": "51bc9935e3710bd85515250755f107dda4b753e90cfbafb00e1b4894048c657c"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "cnn_gru",
+      "seed": 45,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\cnn_gru\\seed45\\float32.tflite",
+      "exists": true,
+      "size_bytes": 118408,
+      "sha256": "f6ec0f9fd021a71cc8215fe390794872c6c307ed64bc223b9ae5096e86a2b7a8"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "cnn_gru",
+      "seed": 45,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\cnn_gru\\seed45\\int8.tflite",
+      "exists": true,
+      "size_bytes": 94712,
+      "sha256": "1891e36451511bbc5205693331abe0c41bc831268452310d4988b8e722e16b64"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "cnn_gru",
+      "seed": 46,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\cnn_gru\\seed46\\float32.tflite",
+      "exists": true,
+      "size_bytes": 118408,
+      "sha256": "d0be06c2abc9c935806c5acaaa27b9c069e529355e33cd02eaea635a409be3f5"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "cnn_gru",
+      "seed": 46,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\cnn_gru\\seed46\\int8.tflite",
+      "exists": true,
+      "size_bytes": 94712,
+      "sha256": "d833f5ca01ea962d6ed6c939e824afb53e7519f0c1afa48047d51f1bc644e835"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dilated_tcn",
+      "seed": 42,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\dilated_tcn\\seed42\\float32.tflite",
+      "exists": true,
+      "size_bytes": 128656,
+      "sha256": "a940c95972ce20c02d04a853863d4ee8dd767f295ee47163f1766be63a82e9c5"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dilated_tcn",
+      "seed": 42,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\dilated_tcn\\seed42\\int8.tflite",
+      "exists": true,
+      "size_bytes": 65760,
+      "sha256": "62b2d16ed96bf9a1d5ba022ba767ec31e14d3ddf60a8f59b7c7054fe7a1a4760"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dilated_tcn",
+      "seed": 43,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\dilated_tcn\\seed43\\float32.tflite",
+      "exists": true,
+      "size_bytes": 128728,
+      "sha256": "56d424c8e277c0c1ef866caedb06f1cc517faa4ea05fdbe5ade76ea8ebb6b4ae"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dilated_tcn",
+      "seed": 43,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\dilated_tcn\\seed43\\int8.tflite",
+      "exists": true,
+      "size_bytes": 65808,
+      "sha256": "3136341c48b201d8db38ef905cf06557975be746bcf037e49480c8e9639ef1b0"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dilated_tcn",
+      "seed": 44,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\dilated_tcn\\seed44\\float32.tflite",
+      "exists": true,
+      "size_bytes": 128728,
+      "sha256": "883703ffa68321852f85411cd94553547f4d96429587d6ec8910d1b35ebc8ee3"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dilated_tcn",
+      "seed": 44,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\dilated_tcn\\seed44\\int8.tflite",
+      "exists": true,
+      "size_bytes": 65808,
+      "sha256": "18190d975039ea4cecafb29a8b35ad8c02d28b816535ef3fb9ba0232a8d1e1c0"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dilated_tcn",
+      "seed": 45,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\dilated_tcn\\seed45\\float32.tflite",
+      "exists": true,
+      "size_bytes": 128728,
+      "sha256": "bf2187ea7feda48e964f56beaa621367c86fb30cb460c08198eff49cd4c2ee33"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dilated_tcn",
+      "seed": 45,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\dilated_tcn\\seed45\\int8.tflite",
+      "exists": true,
+      "size_bytes": 65808,
+      "sha256": "49f6701d3f150bfb56820cdca8a27641fce488873c01f4d057219c7b0706f007"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dilated_tcn",
+      "seed": 46,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\dilated_tcn\\seed46\\float32.tflite",
+      "exists": true,
+      "size_bytes": 128904,
+      "sha256": "20901a4f498ef20674a90b7191685a7d60bb2621f88c6d50a0d5fe281f6131de"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dilated_tcn",
+      "seed": 46,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\dilated_tcn\\seed46\\int8.tflite",
+      "exists": true,
+      "size_bytes": 65936,
+      "sha256": "929ba933f0d5633525517a1e250cae7caee0cb57ec2b028eda43dd209d661712"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "ms_dws_tcn",
+      "seed": 42,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\ms_dws_tcn\\seed42\\float32.tflite",
+      "exists": true,
+      "size_bytes": 82900,
+      "sha256": "36dc38d02dc9ba98de446e044f0e2a4968da94a3d8b74e5a2a4ec2c131b28307"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "ms_dws_tcn",
+      "seed": 42,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\ms_dws_tcn\\seed42\\int8.tflite",
+      "exists": true,
+      "size_bytes": 48896,
+      "sha256": "c75c4b8af176b0f3637aaac4d2a8ab7e509fe757ee35cff963d509e9bd20734c"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "ms_dws_tcn",
+      "seed": 43,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\ms_dws_tcn\\seed43\\float32.tflite",
+      "exists": true,
+      "size_bytes": 83128,
+      "sha256": "6f1e9ec5a77fe8e39d44c831439a02412a8b8a9ec12f6075cc33a75ff0dbd7b4"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "ms_dws_tcn",
+      "seed": 43,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\ms_dws_tcn\\seed43\\int8.tflite",
+      "exists": true,
+      "size_bytes": 49160,
+      "sha256": "5ea775b0c73d1e704dc631d7a080c670c6162f4a32be2e8501dd0eafa4583926"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "ms_dws_tcn",
+      "seed": 44,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\ms_dws_tcn\\seed44\\float32.tflite",
+      "exists": true,
+      "size_bytes": 83208,
+      "sha256": "eb0d0c49184fa29978522264ac14e97b486195e123f1f723bda6045cdc97b80c"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "ms_dws_tcn",
+      "seed": 44,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\ms_dws_tcn\\seed44\\int8.tflite",
+      "exists": true,
+      "size_bytes": 49176,
+      "sha256": "fc9497e14477a34b141b4b5ba5446e8fd8d520c8874b840f6963a246bafd88a9"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "ms_dws_tcn",
+      "seed": 45,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\ms_dws_tcn\\seed45\\float32.tflite",
+      "exists": true,
+      "size_bytes": 83208,
+      "sha256": "8752a3654403f1ca8154f6d4abfaf3f88f6e339ba888f3d3bbbf54b06c8fe125"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "ms_dws_tcn",
+      "seed": 45,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\ms_dws_tcn\\seed45\\int8.tflite",
+      "exists": true,
+      "size_bytes": 49176,
+      "sha256": "1911ca1dd5e386770b26a855920de66929cab70e90250ad1e27bc4720630bf5b"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "ms_dws_tcn",
+      "seed": 46,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\ms_dws_tcn\\seed46\\float32.tflite",
+      "exists": true,
+      "size_bytes": 83208,
+      "sha256": "a632748a5404611cc257c52ffc9e37019a0cfc1fb229f39ac6a1d43a920db339"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "ms_dws_tcn",
+      "seed": 46,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\ms_dws_tcn\\seed46\\int8.tflite",
+      "exists": true,
+      "size_bytes": 49176,
+      "sha256": "57b60b94d6c7f5e2bdcc0aae7780272aa5c84d417f34745701a2ab71f700f975"
+    }
+  ],
+  "manifests": [
+    {
+      "family": "gravity",
+      "model": "dws_cnn",
+      "seed": 42,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dws_cnn\\seed42\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 11908,
+      "sha256": "9a6355d61ef0fa79b333ab0d5b5ba3398c567c3228b55d6e078eaed729514de2"
+    },
+    {
+      "family": "gravity",
+      "model": "dws_cnn",
+      "seed": 42,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dws_cnn\\seed42\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 11908,
+      "sha256": "767e43f4a3cd378ff8730e30d1e4b92e972b545bba259488b4d5229b6a08c8d7"
+    },
+    {
+      "family": "gravity",
+      "model": "dws_cnn",
+      "seed": 43,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dws_cnn\\seed43\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 11908,
+      "sha256": "1cc5374db326514c798f9d3a14e0dea65b078b57db6055d70ca2cb04b8c13f4c"
+    },
+    {
+      "family": "gravity",
+      "model": "dws_cnn",
+      "seed": 43,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dws_cnn\\seed43\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 11908,
+      "sha256": "a2c2c1482020c98d6376df4d96c6f51b6b9914c376313c5671b1e87f37b88e9b"
+    },
+    {
+      "family": "gravity",
+      "model": "dws_cnn",
+      "seed": 44,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dws_cnn\\seed44\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 11908,
+      "sha256": "1cc5374db326514c798f9d3a14e0dea65b078b57db6055d70ca2cb04b8c13f4c"
+    },
+    {
+      "family": "gravity",
+      "model": "dws_cnn",
+      "seed": 44,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dws_cnn\\seed44\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 11908,
+      "sha256": "a2c2c1482020c98d6376df4d96c6f51b6b9914c376313c5671b1e87f37b88e9b"
+    },
+    {
+      "family": "gravity",
+      "model": "dws_cnn",
+      "seed": 45,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dws_cnn\\seed45\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 11908,
+      "sha256": "c667c980c53dc42a7b9831cfab00ebce9970d8feef7f02d1f6bfc50bfff11aa7"
+    },
+    {
+      "family": "gravity",
+      "model": "dws_cnn",
+      "seed": 45,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dws_cnn\\seed45\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 11908,
+      "sha256": "5c0a2d071d2340fd3924a06ab7c0e2666b2774b0a0370695740bb58b9753f35f"
+    },
+    {
+      "family": "gravity",
+      "model": "dws_cnn",
+      "seed": 46,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dws_cnn\\seed46\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 11908,
+      "sha256": "e7bbbc98d8affd51585b3627f371e8e9e8be7e921958ef5e5f8f038c9aeda2e3"
+    },
+    {
+      "family": "gravity",
+      "model": "dws_cnn",
+      "seed": 46,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dws_cnn\\seed46\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 11908,
+      "sha256": "f6d2c9afef9be8425cbaf8a01e664fc1745caa94bda149dc4b0f1c90c0d336b5"
+    },
+    {
+      "family": "gravity",
+      "model": "res_se_cnn",
+      "seed": 42,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\res_se_cnn\\seed42\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 21662,
+      "sha256": "387db168ff490684dd3d835272df6e043e99ca8bdc6326cee5c651406f55025e"
+    },
+    {
+      "family": "gravity",
+      "model": "res_se_cnn",
+      "seed": 42,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\res_se_cnn\\seed42\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 21662,
+      "sha256": "098f202bd3b8f187c960d975322571306b326650ed5fdb10fcbadc8a9d8728a0"
+    },
+    {
+      "family": "gravity",
+      "model": "res_se_cnn",
+      "seed": 43,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\res_se_cnn\\seed43\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 21662,
+      "sha256": "acefe25f0ef667e5c634311053659987e2dfede2b866019e6843a7042b016796"
+    },
+    {
+      "family": "gravity",
+      "model": "res_se_cnn",
+      "seed": 43,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\res_se_cnn\\seed43\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 21662,
+      "sha256": "8e1e03157ff2ede0a2c8be4af2f83b10701eaf24bd6d756b443f82110b82311d"
+    },
+    {
+      "family": "gravity",
+      "model": "res_se_cnn",
+      "seed": 44,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\res_se_cnn\\seed44\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 21662,
+      "sha256": "9bb3ba24ba3c0dbff645ab91d6867c2c5d5d7a0a8b691b751f6935a43528dc0e"
+    },
+    {
+      "family": "gravity",
+      "model": "res_se_cnn",
+      "seed": 44,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\res_se_cnn\\seed44\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 21662,
+      "sha256": "5eb04383f3bad280c3aae514df02677287a8a2b7a5fcffd73b4f7a7c2baa7034"
+    },
+    {
+      "family": "gravity",
+      "model": "res_se_cnn",
+      "seed": 45,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\res_se_cnn\\seed45\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 21662,
+      "sha256": "8b336b103b1501c96d7e543e19fe5683df74b7218d3b18afa264ed6afcaae472"
+    },
+    {
+      "family": "gravity",
+      "model": "res_se_cnn",
+      "seed": 45,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\res_se_cnn\\seed45\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 21662,
+      "sha256": "ea1da2cc9a1496dfd7c562bb58f608d5ccdb28c82166cdc2bc5bc068f715586c"
+    },
+    {
+      "family": "gravity",
+      "model": "res_se_cnn",
+      "seed": 46,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\res_se_cnn\\seed46\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 21662,
+      "sha256": "8b336b103b1501c96d7e543e19fe5683df74b7218d3b18afa264ed6afcaae472"
+    },
+    {
+      "family": "gravity",
+      "model": "res_se_cnn",
+      "seed": 46,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\res_se_cnn\\seed46\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 21662,
+      "sha256": "ea1da2cc9a1496dfd7c562bb58f608d5ccdb28c82166cdc2bc5bc068f715586c"
+    },
+    {
+      "family": "gravity",
+      "model": "cnn_gru",
+      "seed": 42,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\cnn_gru\\seed42\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 24454,
+      "sha256": "38b6bd1e39100017b77e6947831fc39ff5ad43db70c83f7c7058b85c3141f823"
+    },
+    {
+      "family": "gravity",
+      "model": "cnn_gru",
+      "seed": 42,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\cnn_gru\\seed42\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 24454,
+      "sha256": "26a7a6c78dea44c8a8d0da80fd233d0a871e8fe7c639f9401f819d8015ceccee"
+    },
+    {
+      "family": "gravity",
+      "model": "cnn_gru",
+      "seed": 43,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\cnn_gru\\seed43\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 24454,
+      "sha256": "4e6e1285508a0c03148d72003913bc8ac6f4be0957d0e0b4a4964d9df061a742"
+    },
+    {
+      "family": "gravity",
+      "model": "cnn_gru",
+      "seed": 43,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\cnn_gru\\seed43\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 24454,
+      "sha256": "ce2a263daff59694265ec0102e814191930a1cdd3836e1e25d7459541debe1c8"
+    },
+    {
+      "family": "gravity",
+      "model": "cnn_gru",
+      "seed": 44,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\cnn_gru\\seed44\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 24454,
+      "sha256": "4e6e1285508a0c03148d72003913bc8ac6f4be0957d0e0b4a4964d9df061a742"
+    },
+    {
+      "family": "gravity",
+      "model": "cnn_gru",
+      "seed": 44,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\cnn_gru\\seed44\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 24454,
+      "sha256": "ce2a263daff59694265ec0102e814191930a1cdd3836e1e25d7459541debe1c8"
+    },
+    {
+      "family": "gravity",
+      "model": "cnn_gru",
+      "seed": 45,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\cnn_gru\\seed45\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 24454,
+      "sha256": "4e6e1285508a0c03148d72003913bc8ac6f4be0957d0e0b4a4964d9df061a742"
+    },
+    {
+      "family": "gravity",
+      "model": "cnn_gru",
+      "seed": 45,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\cnn_gru\\seed45\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 24454,
+      "sha256": "ce2a263daff59694265ec0102e814191930a1cdd3836e1e25d7459541debe1c8"
+    },
+    {
+      "family": "gravity",
+      "model": "cnn_gru",
+      "seed": 46,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\cnn_gru\\seed46\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 24454,
+      "sha256": "4e6e1285508a0c03148d72003913bc8ac6f4be0957d0e0b4a4964d9df061a742"
+    },
+    {
+      "family": "gravity",
+      "model": "cnn_gru",
+      "seed": 46,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\cnn_gru\\seed46\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 24454,
+      "sha256": "ce2a263daff59694265ec0102e814191930a1cdd3836e1e25d7459541debe1c8"
+    },
+    {
+      "family": "gravity",
+      "model": "dilated_tcn",
+      "seed": 42,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dilated_tcn\\seed42\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 25222,
+      "sha256": "683ee375866f42d505feb5e6470964f4699451e0c8628fdd55e02b121945ee17"
+    },
+    {
+      "family": "gravity",
+      "model": "dilated_tcn",
+      "seed": 42,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dilated_tcn\\seed42\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 25222,
+      "sha256": "50b06b8776d175d2cc4300b7cc753328fcd1409897d9821285ad73ddab679e2e"
+    },
+    {
+      "family": "gravity",
+      "model": "dilated_tcn",
+      "seed": 43,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dilated_tcn\\seed43\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 25222,
+      "sha256": "2f57a0d62753e2d0073832dc9e21e7dfee404cdeee7e0b9cbf1c45adc516ecda"
+    },
+    {
+      "family": "gravity",
+      "model": "dilated_tcn",
+      "seed": 43,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dilated_tcn\\seed43\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 25222,
+      "sha256": "efd447e9f2d8776e0742e5c2de493cbe9e2b3535c8c9a186e9cfe1bf5474f16a"
+    },
+    {
+      "family": "gravity",
+      "model": "dilated_tcn",
+      "seed": 44,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dilated_tcn\\seed44\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 25222,
+      "sha256": "2f57a0d62753e2d0073832dc9e21e7dfee404cdeee7e0b9cbf1c45adc516ecda"
+    },
+    {
+      "family": "gravity",
+      "model": "dilated_tcn",
+      "seed": 44,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dilated_tcn\\seed44\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 25222,
+      "sha256": "efd447e9f2d8776e0742e5c2de493cbe9e2b3535c8c9a186e9cfe1bf5474f16a"
+    },
+    {
+      "family": "gravity",
+      "model": "dilated_tcn",
+      "seed": 45,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dilated_tcn\\seed45\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 25222,
+      "sha256": "2f57a0d62753e2d0073832dc9e21e7dfee404cdeee7e0b9cbf1c45adc516ecda"
+    },
+    {
+      "family": "gravity",
+      "model": "dilated_tcn",
+      "seed": 45,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dilated_tcn\\seed45\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 25222,
+      "sha256": "efd447e9f2d8776e0742e5c2de493cbe9e2b3535c8c9a186e9cfe1bf5474f16a"
+    },
+    {
+      "family": "gravity",
+      "model": "dilated_tcn",
+      "seed": 46,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dilated_tcn\\seed46\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 25222,
+      "sha256": "4ba03d5b7563abaeb7fae98489123d87913e537717d92ae88d1045f38f8f0d09"
+    },
+    {
+      "family": "gravity",
+      "model": "dilated_tcn",
+      "seed": 46,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\dilated_tcn\\seed46\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 25222,
+      "sha256": "39118c526aec7566902aa8e0a665f15bdaf267cef6c1ff89278644ea6e7cde6c"
+    },
+    {
+      "family": "gravity",
+      "model": "ms_dws_tcn",
+      "seed": 42,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\ms_dws_tcn\\seed42\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 15190,
+      "sha256": "6ff1f6f3332184b63408838c47485bc551ade42973ffaaa530ee62a555281cdf"
+    },
+    {
+      "family": "gravity",
+      "model": "ms_dws_tcn",
+      "seed": 42,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\ms_dws_tcn\\seed42\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 15190,
+      "sha256": "ee0858b9293ddb0db3f73444b7b854113dfbd16d9fa7509d9d34d9d205bdeadf"
+    },
+    {
+      "family": "gravity",
+      "model": "ms_dws_tcn",
+      "seed": 43,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\ms_dws_tcn\\seed43\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 15190,
+      "sha256": "8c011ba12910c501c458517f9a6ee8fce225c0e5cb468fc2a2405f15c9124a10"
+    },
+    {
+      "family": "gravity",
+      "model": "ms_dws_tcn",
+      "seed": 43,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\ms_dws_tcn\\seed43\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 15190,
+      "sha256": "d248753e0234073dd6d0cfee5066092ae0175bb4b134dbf8c436197a40c6a27f"
+    },
+    {
+      "family": "gravity",
+      "model": "ms_dws_tcn",
+      "seed": 44,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\ms_dws_tcn\\seed44\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 15190,
+      "sha256": "f49c5a3adbe161714acfdd2fc6e15d33ea36d6b71365ca9b2f958f600c2d57a9"
+    },
+    {
+      "family": "gravity",
+      "model": "ms_dws_tcn",
+      "seed": 44,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\ms_dws_tcn\\seed44\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 15190,
+      "sha256": "74fa98db50ee464fa189b1f3de5d3d6ddf7b12a731be8a2f5aa3f4272b0d5cf0"
+    },
+    {
+      "family": "gravity",
+      "model": "ms_dws_tcn",
+      "seed": 45,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\ms_dws_tcn\\seed45\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 15190,
+      "sha256": "f49c5a3adbe161714acfdd2fc6e15d33ea36d6b71365ca9b2f958f600c2d57a9"
+    },
+    {
+      "family": "gravity",
+      "model": "ms_dws_tcn",
+      "seed": 45,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\ms_dws_tcn\\seed45\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 15190,
+      "sha256": "74fa98db50ee464fa189b1f3de5d3d6ddf7b12a731be8a2f5aa3f4272b0d5cf0"
+    },
+    {
+      "family": "gravity",
+      "model": "ms_dws_tcn",
+      "seed": 46,
+      "precision": "float32",
+      "path": "har6\\results\\crossds\\gravity\\runs\\ms_dws_tcn\\seed46\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 15190,
+      "sha256": "f49c5a3adbe161714acfdd2fc6e15d33ea36d6b71365ca9b2f958f600c2d57a9"
+    },
+    {
+      "family": "gravity",
+      "model": "ms_dws_tcn",
+      "seed": 46,
+      "precision": "int8",
+      "path": "har6\\results\\crossds\\gravity\\runs\\ms_dws_tcn\\seed46\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 15190,
+      "sha256": "74fa98db50ee464fa189b1f3de5d3d6ddf7b12a731be8a2f5aa3f4272b0d5cf0"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dws_cnn",
+      "seed": 42,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\dws_cnn\\seed42\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 11908,
+      "sha256": "deef987be855833c45d5635b52459ea9977c4c520847c1d39dc490c5deba9ec8"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dws_cnn",
+      "seed": 42,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\dws_cnn\\seed42\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 11908,
+      "sha256": "d774a803bf5f0131270c22154df253ab82ce92e6a99125620ed6a835bcd6381d"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dws_cnn",
+      "seed": 43,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\dws_cnn\\seed43\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 11908,
+      "sha256": "e196727713bcb67270f2883895deaff5345a1b4bc79249c3e620b1ad6b5f841b"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dws_cnn",
+      "seed": 43,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\dws_cnn\\seed43\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 11908,
+      "sha256": "331702f50eeb8ed7ec9df7d57c47b1dc012ff521793a3bf3d6516f53370eca35"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dws_cnn",
+      "seed": 44,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\dws_cnn\\seed44\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 11908,
+      "sha256": "9dad29a382bd24abe3b16e7a5093a045204db4beb244f67a134624fef4bc7a8f"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dws_cnn",
+      "seed": 44,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\dws_cnn\\seed44\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 11908,
+      "sha256": "bb6eec60180ad69c16c641351d973e3fe7717d260bcbb817780667d0512f3056"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dws_cnn",
+      "seed": 45,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\dws_cnn\\seed45\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 11908,
+      "sha256": "f5487e4dd0a6bfe71b25dbcf092a2056133149aee07e181ca669d393a40c80cc"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dws_cnn",
+      "seed": 45,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\dws_cnn\\seed45\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 11908,
+      "sha256": "392a8fce903b6e91b62823980a796f93b45820d9068ebb49dd624e47e30527cc"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dws_cnn",
+      "seed": 46,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\dws_cnn\\seed46\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 11908,
+      "sha256": "ff326b62ae85d7babd3a42f3bed0d0eb4cd2ca53aa077e30d2177040a0efd642"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dws_cnn",
+      "seed": 46,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\dws_cnn\\seed46\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 11908,
+      "sha256": "0b94b14531fc84f9e0473f82e012dfe8253576b9c3f83ab2d0366417c13f0d26"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "res_se_cnn",
+      "seed": 42,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\res_se_cnn\\seed42\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 21662,
+      "sha256": "00a4b4f59ff60cc538bcfdf788814fd4febc3e56e35ab532b51f01ae3df42686"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "res_se_cnn",
+      "seed": 42,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\res_se_cnn\\seed42\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 21662,
+      "sha256": "60bb6819408bf2417ba66a26a7d8d588d042d1b54ba9d343cb7be1c22826fdb4"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "res_se_cnn",
+      "seed": 43,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\res_se_cnn\\seed43\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 21662,
+      "sha256": "3d2659ed1f9d0ecd09faf2618e8659a1df7fc7fa937eb1903e05ca7c598fc1f3"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "res_se_cnn",
+      "seed": 43,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\res_se_cnn\\seed43\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 21662,
+      "sha256": "de8eefb28c28cb357c34523004409273e0604c1e3ec7e6dd473ec0898c94b962"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "res_se_cnn",
+      "seed": 44,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\res_se_cnn\\seed44\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 21662,
+      "sha256": "46c2f69138de74c9718b3962ce8893d3adf3893df2f539680439c52da959bb8f"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "res_se_cnn",
+      "seed": 44,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\res_se_cnn\\seed44\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 21662,
+      "sha256": "903412c99b53b5b63edbe6db9615db7bf99e3f31967c778bec35dd87c6e9b787"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "res_se_cnn",
+      "seed": 45,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\res_se_cnn\\seed45\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 21662,
+      "sha256": "a30b0e2a4e76c0a3955d9ad91e9076abd63f637cfb1680bb1caa3f86ed924f00"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "res_se_cnn",
+      "seed": 45,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\res_se_cnn\\seed45\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 21662,
+      "sha256": "02409df9b79532205b44242b2f4a3a90c950e084464b99b833db44d2b7d1ca0d"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "res_se_cnn",
+      "seed": 46,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\res_se_cnn\\seed46\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 21662,
+      "sha256": "d8801f51ed5f02b1407c2ffe6b7ded7887b31e5bb711b4c901d8450ba87f75ce"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "res_se_cnn",
+      "seed": 46,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\res_se_cnn\\seed46\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 21662,
+      "sha256": "82a2cef8cc18777785010225675103526e5b947110cbca61967ba7aca081c583"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "cnn_gru",
+      "seed": 42,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\cnn_gru\\seed42\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 24454,
+      "sha256": "438aa282052e67e1b02952519b584e02520acd0dabd0bedb5285b5c1303139a8"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "cnn_gru",
+      "seed": 42,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\cnn_gru\\seed42\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 24454,
+      "sha256": "fed968c672c564275fcbe6664301a6b830b1c783f925275fd9d9fa1a4c075c6e"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "cnn_gru",
+      "seed": 43,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\cnn_gru\\seed43\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 24454,
+      "sha256": "9a3c1f6bd2f3499f2e3bd2f6886cd59e844f02518e2b568c81c43477cc3056a1"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "cnn_gru",
+      "seed": 43,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\cnn_gru\\seed43\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 24454,
+      "sha256": "0542046f5559d74b40ad9e774b337a6f13c372179e79ea16c7ea96953143ebc6"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "cnn_gru",
+      "seed": 44,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\cnn_gru\\seed44\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 24454,
+      "sha256": "dfc5666bf5c815500b8e630fd7eca9e60b53f02ad61efab05eee9ce3e7616f28"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "cnn_gru",
+      "seed": 44,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\cnn_gru\\seed44\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 24454,
+      "sha256": "bcfb856954658c706cfed4c48278014e2e897ff9477058b386fae02a01867308"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "cnn_gru",
+      "seed": 45,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\cnn_gru\\seed45\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 24454,
+      "sha256": "9de44c29f6d24f11e3cfd895b3e35e664072b832d86a21c4e7231b26daad1b8a"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "cnn_gru",
+      "seed": 45,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\cnn_gru\\seed45\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 24454,
+      "sha256": "1d10a75672af2b8b13af75f64836e180e90811b450203694f24dad8b23129ca9"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "cnn_gru",
+      "seed": 46,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\cnn_gru\\seed46\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 24454,
+      "sha256": "155a68f89eda0afa04f49bb6d373c109afa979a15d067e668112b683114c0495"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "cnn_gru",
+      "seed": 46,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\cnn_gru\\seed46\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 24454,
+      "sha256": "4a1b0360d03620b5701997ac422a60960f00eface3a83cc2baeb14ca5e493ed2"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dilated_tcn",
+      "seed": 42,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\dilated_tcn\\seed42\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 25222,
+      "sha256": "0faf3302555b7477da5f52bddb22ae6fb8b011cbb8bcc542e293c972131a6be2"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dilated_tcn",
+      "seed": 42,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\dilated_tcn\\seed42\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 25222,
+      "sha256": "c97e82cc38e037dd7bdeb548707227ecd13977052d8db73696e4a1c589b4e24d"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dilated_tcn",
+      "seed": 43,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\dilated_tcn\\seed43\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 25222,
+      "sha256": "03afa961c7add1aa3f0869991c1b17ab2b95ad3b1927da4d5df08a8dfb8b099f"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dilated_tcn",
+      "seed": 43,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\dilated_tcn\\seed43\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 25222,
+      "sha256": "21ac3276d083457767aa89f064c8fd43beac1da3fa0e36607f85f08bc4bfec1f"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dilated_tcn",
+      "seed": 44,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\dilated_tcn\\seed44\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 25222,
+      "sha256": "48beca03598fd160d658ae2c70dac661f96491216483820e8b1e891ca6438bbe"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dilated_tcn",
+      "seed": 44,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\dilated_tcn\\seed44\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 25222,
+      "sha256": "b1ec3ca1e458d8c3b281a0788d18a4735ce644b435dcc7b66064baca42da39d4"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dilated_tcn",
+      "seed": 45,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\dilated_tcn\\seed45\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 25222,
+      "sha256": "9b92af56711509ba623dba92e1c7d7d95c011c754972c40179cec7ad86859c8b"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dilated_tcn",
+      "seed": 45,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\dilated_tcn\\seed45\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 25222,
+      "sha256": "c48052ea334bf0a1fa6434e3832d97fcd131a14833d7b987c6e5ed9be0c9d27e"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dilated_tcn",
+      "seed": 46,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\dilated_tcn\\seed46\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 25222,
+      "sha256": "595aed35042a44ebe9c18b6e38f8fc284e7b061c51f35b823e4b3104bcbe957a"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "dilated_tcn",
+      "seed": 46,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\dilated_tcn\\seed46\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 25222,
+      "sha256": "62a5caf4268cabca57c898a5cd57c2c237d0f9d843d2bdb308329ab76be47982"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "ms_dws_tcn",
+      "seed": 42,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\ms_dws_tcn\\seed42\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 15190,
+      "sha256": "e0925da449e6b6b5079489639325ab92f547d1672a419674e96646397294a989"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "ms_dws_tcn",
+      "seed": 42,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\ms_dws_tcn\\seed42\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 15190,
+      "sha256": "c4f6f99595347c664ff7fe8b9d7f79cb72178f7288421112657e78b9c99bb74a"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "ms_dws_tcn",
+      "seed": 43,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\ms_dws_tcn\\seed43\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 15190,
+      "sha256": "ed6e199fa4e6908cbc253074553e10c4df1d5844f79fb7f6d869df7caa96c46b"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "ms_dws_tcn",
+      "seed": 43,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\ms_dws_tcn\\seed43\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 15190,
+      "sha256": "2a502d2d09a9b7f9bf09efa3ba356a4a941dbffa4a04b1f37f8d9be6c6da84ed"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "ms_dws_tcn",
+      "seed": 44,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\ms_dws_tcn\\seed44\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 15190,
+      "sha256": "8213cb487b355d57e60b09d03b5db73e8e011e00ec01c08665bd8bec6c5f33e8"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "ms_dws_tcn",
+      "seed": 44,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\ms_dws_tcn\\seed44\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 15190,
+      "sha256": "d84cd16999c0d9eaec6e06cf7c0a89701949da440afd1bbb1a09ce14773abd3b"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "ms_dws_tcn",
+      "seed": 45,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\ms_dws_tcn\\seed45\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 15190,
+      "sha256": "f8a4e5f2a174f95eabf6b4fb8c4134024afe40dca9b7b2561b5c2bc2d10b7af6"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "ms_dws_tcn",
+      "seed": 45,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\ms_dws_tcn\\seed45\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 15190,
+      "sha256": "e4aaf240f512b16aa44656c50c750251fa193f5a7bb494e3a9ed651127816d2d"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "ms_dws_tcn",
+      "seed": 46,
+      "precision": "float32",
+      "path": "har6\\results\\runs\\baseline\\ms_dws_tcn\\seed46\\manifest_float32.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "float32"
+      ],
+      "params": 15190,
+      "sha256": "22a668be31c3f99141f654d2ed70237fe903b0290837d4fb5cfb399f4714f925"
+    },
+    {
+      "family": "raw_baseline",
+      "model": "ms_dws_tcn",
+      "seed": 46,
+      "precision": "int8",
+      "path": "har6\\results\\runs\\baseline\\ms_dws_tcn\\seed46\\manifest_int8.json",
+      "exists": true,
+      "input_shapes": [
+        [
+          1,
+          128,
+          6
+        ]
+      ],
+      "output_shapes": [
+        [
+          1,
+          6
+        ]
+      ],
+      "input_dtypes": [
+        "int8"
+      ],
+      "params": 15190,
+      "sha256": "4ddb0df6e22b9d9527a4a74a746262e5628a91cdeacc5d10bd27534bdd70226c"
+    }
+  ],
+  "scalers": {
+    "raw_baseline": {
+      "path": "har6\\results\\scalers.json",
+      "exists": true,
+      "sha256": "01634b987a530c7483c5a3ee388e8f870c0cea35c58389dd9256cebef8c34797",
+      "channels": [
+        "total_acc_x",
+        "total_acc_y",
+        "total_acc_z",
+        "body_gyro_x",
+        "body_gyro_y",
+        "body_gyro_z"
+      ],
+      "signal_mean": [
+        0.8047492504119873,
+        0.028755486011505127,
+        0.08649801462888718,
+        0.0005064646829850972,
+        -0.0008237808360718191,
+        0.00011294844443909824
+      ],
+      "signal_scale": [
+        0.4141119420528412,
+        0.39099541306495667,
+        0.35776880383491516,
+        0.4068150520324707,
+        0.3818543255329132,
+        0.255743145942688
+      ],
+      "has_stats_scaler": true
+    },
+    "gravity": {
+      "path": "har6\\results\\crossds\\gravity\\scalers.json",
+      "exists": true,
+      "sha256": "204a72820c5d3718697c3219062ad460a016b34c75141c73e4d7b9aa2a7a4bde",
+      "channels": [
+        "vertical_linear_acc",
+        "horizontal_linear_acc_mag",
+        "total_acc_mag_minus_1",
+        "vertical_gyro",
+        "horizontal_gyro_mag",
+        "gyro_mag"
+      ],
+      "signal_mean": [
+        0.03527900576591492,
+        0.09360657632350922,
+        0.032327670603990555,
+        0.00013479722838383168,
+        0.26652786135673523,
+        0.3876795172691345
+      ],
+      "signal_scale": [
+        0.2654545307159424,
+        0.11816194653511047,
+        0.20638415217399597,
+        0.4258095920085907,
+        0.3526553213596344,
+        0.47583749890327454
+      ],
+      "gravity_filter": {
+        "type": "butterworth",
+        "btype": "low",
+        "order": 3,
+        "cutoff_hz": 0.3,
+        "sampling_rate_hz": 50.0,
+        "causal": true
+      }
+    }
+  }
+}
