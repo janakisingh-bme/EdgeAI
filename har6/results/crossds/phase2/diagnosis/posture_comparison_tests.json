@@ -1,0 +1,65 @@
+{
+  "channel": "total_acc_mag_minus_1",
+  "unit": "g",
+  "subject_level_analysis": "mean over all window/time samples for each UCI test subject and posture; n=9 subjects",
+  "friedman": {
+    "statistic": 18.0,
+    "pvalue": 0.00012340980408667962,
+    "kendall_w": 1.0,
+    "n_subjects": 9,
+    "k_postures": 3
+  },
+  "pairwise": [
+    {
+      "pair": "SITTING - STANDING",
+      "mean_diff_g": -0.010565232087980431,
+      "sd_diff_g": 0.004758102596354185,
+      "cohens_dz": -2.220471684674446,
+      "paired_t_stat": -6.661415054023337,
+      "paired_t_p": 0.00015891688873125,
+      "wilcoxon_stat": 0.0,
+      "wilcoxon_p": 0.00390625,
+      "n_subjects": 9,
+      "n_positive": 0,
+      "n_negative": 9,
+      "subject_means_mean_a": 0.022518606544387906,
+      "subject_means_mean_b": 0.033083838632368336,
+      "paired_t_p_holm": 0.0003178337774625,
+      "wilcoxon_p_holm": 0.01171875
+    },
+    {
+      "pair": "SITTING - LAYING",
+      "mean_diff_g": 0.01643128970192936,
+      "sd_diff_g": 0.008934473435830552,
+      "cohens_dz": 1.8390887633101907,
+      "paired_t_stat": 5.517266289930571,
+      "paired_t_p": 0.0005621879688899107,
+      "wilcoxon_stat": 0.0,
+      "wilcoxon_p": 0.00390625,
+      "n_subjects": 9,
+      "n_positive": 9,
+      "n_negative": 0,
+      "subject_means_mean_a": 0.022518606544387906,
+      "subject_means_mean_b": 0.006087316842458543,
+      "paired_t_p_holm": 0.0005621879688899107,
+      "wilcoxon_p_holm": 0.01171875
+    },
+    {
+      "pair": "STANDING - LAYING",
+      "mean_diff_g": 0.02699652178990979,
+      "sd_diff_g": 0.010160812485578888,
+      "cohens_dz": 2.65692549963161,
+      "paired_t_stat": 7.970776498894832,
+      "paired_t_p": 4.483348945650831e-05,
+      "wilcoxon_stat": 0.0,
+      "wilcoxon_p": 0.00390625,
+      "n_subjects": 9,
+      "n_positive": 9,
+      "n_negative": 0,
+      "subject_means_mean_a": 0.033083838632368336,
+      "subject_means_mean_b": 0.006087316842458543,
+      "paired_t_p_holm": 0.00013450046836952493,
+      "wilcoxon_p_holm": 0.01171875
+    }
+  ]
+}

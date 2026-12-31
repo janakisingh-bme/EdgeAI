@@ -1,0 +1,143 @@
+{
+  "rotation_seed": 20261231,
+  "rotation_matrix_row_vector_convention": "v_rot = v @ R.T",
+  "rotation_matrix": [
+    [
+      0.8085226462622042,
+      -0.23759272995155614,
+      -0.5383686702951139
+    ],
+    [
+      -0.5412496472785149,
+      -0.6593071035635335,
+      -0.5218840508307828
+    ],
+    [
+      -0.2309544323065602,
+      0.7133469267227768,
+      -0.6616617053548767
+    ]
+  ],
+  "determinant": 0.9999999999999997,
+  "orthogonality_max_abs_error": 4.440892098500626e-16,
+  "tolerance_abs": 1e-05,
+  "datasets": {
+    "uci_train": {
+      "shape_match": true,
+      "n_windows": 7352,
+      "n_elements": 5646336,
+      "max_abs_diff": 4.76837158203125e-07,
+      "mean_abs_diff": 9.387194771208888e-09,
+      "n_elements_gt_1e-5": 0,
+      "n_windows_affected_gt_1e-5": 0,
+      "per_channel_max_abs_diff": {
+        "vertical_linear_acc": 2.384185791015625e-07,
+        "horizontal_linear_acc_mag": 1.1920928955078125e-07,
+        "total_acc_mag_minus_1": 1.1920928955078125e-07,
+        "vertical_gyro": 4.76837158203125e-07,
+        "horizontal_gyro_mag": 4.76837158203125e-07,
+        "gyro_mag": 4.76837158203125e-07
+      },
+      "max_abs_diff_scaled_equivalent": 1.352133738872045e-06,
+      "pass_le_1e-5": true,
+      "n_segments": 600,
+      "n_overlap_boundaries": 320,
+      "max_continuous_overlap_diff_unrotated": 0.0,
+      "max_continuous_overlap_diff_rotated": 0.0,
+      "rotation_stage": "raw_window_samples reconstructed into complete UCI segments before gravity filtering"
+    },
+    "uci_test": {
+      "shape_match": true,
+      "n_windows": 2947,
+      "n_elements": 2263296,
+      "max_abs_diff": 2.384185791015625e-07,
+      "mean_abs_diff": 9.238796537145706e-09,
+      "n_elements_gt_1e-5": 0,
+      "n_windows_affected_gt_1e-5": 0,
+      "per_channel_max_abs_diff": {
+        "vertical_linear_acc": 2.384185791015625e-07,
+        "horizontal_linear_acc_mag": 1.1920928955078125e-07,
+        "total_acc_mag_minus_1": 1.1920928955078125e-07,
+        "vertical_gyro": 2.384185791015625e-07,
+        "horizontal_gyro_mag": 2.384185791015625e-07,
+        "gyro_mag": 2.384185791015625e-07
+      },
+      "max_abs_diff_scaled_equivalent": 1.0088636235808758e-06,
+      "pass_le_1e-5": true,
+      "n_segments": 257,
+      "n_overlap_boundaries": 137,
+      "max_continuous_overlap_diff_unrotated": 0.0,
+      "max_continuous_overlap_diff_rotated": 0.0,
+      "rotation_stage": "raw_window_samples reconstructed into complete UCI segments before gravity filtering"
+    },
+    "motionsense_gravity_stage_after_existing_preprocessing": {
+      "shape_match": true,
+      "n_windows": 18530,
+      "n_elements": 14231040,
+      "max_abs_diff": 7.450580596923828e-09,
+      "mean_abs_diff": 2.267284628491801e-15,
+      "n_elements_gt_1e-5": 0,
+      "n_windows_affected_gt_1e-5": 0,
+      "per_channel_max_abs_diff": {
+        "vertical_linear_acc": 7.450580596923828e-09,
+        "horizontal_linear_acc_mag": 9.313225746154785e-10,
+        "total_acc_mag_minus_1": 0.0,
+        "vertical_gyro": 9.313225746154785e-10,
+        "horizontal_gyro_mag": 0.0,
+        "gyro_mag": 0.0
+      },
+      "max_abs_diff_scaled_equivalent": 2.806725723169723e-08,
+      "pass_le_1e-5": true,
+      "n_recordings": 312,
+      "rotation_stage": "preprocessed complete recording rotated after median+20Hz low-pass, before gravity low-pass/features"
+    },
+    "motionsense_raw_recording_before_existing_preprocessing": {
+      "shape_match": true,
+      "n_windows": 18530,
+      "n_elements": 14231040,
+      "max_abs_diff": 2.4301730394363403,
+      "mean_abs_diff": 0.026979851073165258,
+      "n_elements_gt_1e-5": 14128814,
+      "n_windows_affected_gt_1e-5": 18530,
+      "per_channel_max_abs_diff": {
+        "vertical_linear_acc": 2.1528215408325195,
+        "horizontal_linear_acc_mag": 1.6816589124500751,
+        "total_acc_mag_minus_1": 1.7084823846817017,
+        "vertical_gyro": 2.4301730394363403,
+        "horizontal_gyro_mag": 2.3609015941619873,
+        "gyro_mag": 2.221047043800354
+      },
+      "max_abs_diff_scaled_equivalent": 14.231814571118202,
+      "pass_le_1e-5": false,
+      "n_recordings": 312,
+      "rotation_stage": "raw complete recording rotated before existing median+20Hz low-pass+gravity features"
+    },
+    "motionsense_lowpass_only_diagnostic_isolation": {
+      "shape_match": true,
+      "n_windows": 18530,
+      "n_elements": 14231040,
+      "max_abs_diff": 9.5367431640625e-07,
+      "mean_abs_diff": 1.9616250778255767e-08,
+      "n_elements_gt_1e-5": 0,
+      "n_windows_affected_gt_1e-5": 0,
+      "per_channel_max_abs_diff": {
+        "vertical_linear_acc": 4.76837158203125e-07,
+        "horizontal_linear_acc_mag": 4.76837158203125e-07,
+        "total_acc_mag_minus_1": 4.76837158203125e-07,
+        "vertical_gyro": 9.5367431640625e-07,
+        "horizontal_gyro_mag": 4.76837158203125e-07,
+        "gyro_mag": 9.5367431640625e-07
+      },
+      "max_abs_diff_scaled_equivalent": 4.035454494323503e-06,
+      "pass_le_1e-5": true,
+      "n_recordings": 312,
+      "rotation_stage": "diagnostic: raw recording rotated, causal 20Hz low-pass only (median skipped)"
+    }
+  },
+  "motionsense_pipeline_match": {
+    "n_recordings": 312,
+    "n_windows_rebuilt": 18530,
+    "n_windows_saved_features": 18530,
+    "max_abs_diff_vs_saved_X_ms_feat": 0.0
+  }
+}

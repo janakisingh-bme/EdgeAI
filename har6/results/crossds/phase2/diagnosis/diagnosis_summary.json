@@ -1,0 +1,452 @@
+{
+  "prediction_artifact_consistency": {
+    "max_abs_confusion_matrix_diff": 0.0,
+    "all_match": true,
+    "note": "Predictions recomputed only from saved .npy arrays and ground truth."
+  },
+  "invariance": {
+    "rotation_seed": 20261231,
+    "rotation_matrix_row_vector_convention": "v_rot = v @ R.T",
+    "rotation_matrix": [
+      [
+        0.8085226462622042,
+        -0.23759272995155614,
+        -0.5383686702951139
+      ],
+      [
+        -0.5412496472785149,
+        -0.6593071035635335,
+        -0.5218840508307828
+      ],
+      [
+        -0.2309544323065602,
+        0.7133469267227768,
+        -0.6616617053548767
+      ]
+    ],
+    "determinant": 0.9999999999999997,
+    "orthogonality_max_abs_error": 4.440892098500626e-16,
+    "tolerance_abs": 1e-05,
+    "datasets": {
+      "uci_train": {
+        "shape_match": true,
+        "n_windows": 7352,
+        "n_elements": 5646336,
+        "max_abs_diff": 4.76837158203125e-07,
+        "mean_abs_diff": 9.387194771208888e-09,
+        "n_elements_gt_1e-5": 0,
+        "n_windows_affected_gt_1e-5": 0,
+        "per_channel_max_abs_diff": {
+          "vertical_linear_acc": 2.384185791015625e-07,
+          "horizontal_linear_acc_mag": 1.1920928955078125e-07,
+          "total_acc_mag_minus_1": 1.1920928955078125e-07,
+          "vertical_gyro": 4.76837158203125e-07,
+          "horizontal_gyro_mag": 4.76837158203125e-07,
+          "gyro_mag": 4.76837158203125e-07
+        },
+        "max_abs_diff_scaled_equivalent": 1.352133738872045e-06,
+        "pass_le_1e-5": true,
+        "n_segments": 600,
+        "n_overlap_boundaries": 320,
+        "max_continuous_overlap_diff_unrotated": 0.0,
+        "max_continuous_overlap_diff_rotated": 0.0,
+        "rotation_stage": "raw_window_samples reconstructed into complete UCI segments before gravity filtering"
+      },
+      "uci_test": {
+        "shape_match": true,
+        "n_windows": 2947,
+        "n_elements": 2263296,
+        "max_abs_diff": 2.384185791015625e-07,
+        "mean_abs_diff": 9.238796537145706e-09,
+        "n_elements_gt_1e-5": 0,
+        "n_windows_affected_gt_1e-5": 0,
+        "per_channel_max_abs_diff": {
+          "vertical_linear_acc": 2.384185791015625e-07,
+          "horizontal_linear_acc_mag": 1.1920928955078125e-07,
+          "total_acc_mag_minus_1": 1.1920928955078125e-07,
+          "vertical_gyro": 2.384185791015625e-07,
+          "horizontal_gyro_mag": 2.384185791015625e-07,
+          "gyro_mag": 2.384185791015625e-07
+        },
+        "max_abs_diff_scaled_equivalent": 1.0088636235808758e-06,
+        "pass_le_1e-5": true,
+        "n_segments": 257,
+        "n_overlap_boundaries": 137,
+        "max_continuous_overlap_diff_unrotated": 0.0,
+        "max_continuous_overlap_diff_rotated": 0.0,
+        "rotation_stage": "raw_window_samples reconstructed into complete UCI segments before gravity filtering"
+      },
+      "motionsense_gravity_stage_after_existing_preprocessing": {
+        "shape_match": true,
+        "n_windows": 18530,
+        "n_elements": 14231040,
+        "max_abs_diff": 7.450580596923828e-09,
+        "mean_abs_diff": 2.267284628491801e-15,
+        "n_elements_gt_1e-5": 0,
+        "n_windows_affected_gt_1e-5": 0,
+        "per_channel_max_abs_diff": {
+          "vertical_linear_acc": 7.450580596923828e-09,
+          "horizontal_linear_acc_mag": 9.313225746154785e-10,
+          "total_acc_mag_minus_1": 0.0,
+          "vertical_gyro": 9.313225746154785e-10,
+          "horizontal_gyro_mag": 0.0,
+          "gyro_mag": 0.0
+        },
+        "max_abs_diff_scaled_equivalent": 2.806725723169723e-08,
+        "pass_le_1e-5": true,
+        "n_recordings": 312,
+        "rotation_stage": "preprocessed complete recording rotated after median+20Hz low-pass, before gravity low-pass/features"
+      },
+      "motionsense_raw_recording_before_existing_preprocessing": {
+        "shape_match": true,
+        "n_windows": 18530,
+        "n_elements": 14231040,
+        "max_abs_diff": 2.4301730394363403,
+        "mean_abs_diff": 0.026979851073165258,
+        "n_elements_gt_1e-5": 14128814,
+        "n_windows_affected_gt_1e-5": 18530,
+        "per_channel_max_abs_diff": {
+          "vertical_linear_acc": 2.1528215408325195,
+          "horizontal_linear_acc_mag": 1.6816589124500751,
+          "total_acc_mag_minus_1": 1.7084823846817017,
+          "vertical_gyro": 2.4301730394363403,
+          "horizontal_gyro_mag": 2.3609015941619873,
+          "gyro_mag": 2.221047043800354
+        },
+        "max_abs_diff_scaled_equivalent": 14.231814571118202,
+        "pass_le_1e-5": false,
+        "n_recordings": 312,
+        "rotation_stage": "raw complete recording rotated before existing median+20Hz low-pass+gravity features"
+      },
+      "motionsense_lowpass_only_diagnostic_isolation": {
+        "shape_match": true,
+        "n_windows": 18530,
+        "n_elements": 14231040,
+        "max_abs_diff": 9.5367431640625e-07,
+        "mean_abs_diff": 1.9616250778255767e-08,
+        "n_elements_gt_1e-5": 0,
+        "n_windows_affected_gt_1e-5": 0,
+        "per_channel_max_abs_diff": {
+          "vertical_linear_acc": 4.76837158203125e-07,
+          "horizontal_linear_acc_mag": 4.76837158203125e-07,
+          "total_acc_mag_minus_1": 4.76837158203125e-07,
+          "vertical_gyro": 9.5367431640625e-07,
+          "horizontal_gyro_mag": 4.76837158203125e-07,
+          "gyro_mag": 9.5367431640625e-07
+        },
+        "max_abs_diff_scaled_equivalent": 4.035454494323503e-06,
+        "pass_le_1e-5": true,
+        "n_recordings": 312,
+        "rotation_stage": "diagnostic: raw recording rotated, causal 20Hz low-pass only (median skipped)"
+      }
+    },
+    "motionsense_pipeline_match": {
+      "n_recordings": 312,
+      "n_windows_rebuilt": 18530,
+      "n_windows_saved_features": 18530,
+      "max_abs_diff_vs_saved_X_ms_feat": 0.0
+    }
+  },
+  "consistency": {
+    "channel_order": {
+      "channels": {
+        "FEATURE_CHANNELS": [
+          "vertical_linear_acc",
+          "horizontal_linear_acc_mag",
+          "total_acc_mag_minus_1",
+          "vertical_gyro",
+          "horizontal_gyro_mag",
+          "gyro_mag"
+        ],
+        "scalers_json_channels": [
+          "vertical_linear_acc",
+          "horizontal_linear_acc_mag",
+          "total_acc_mag_minus_1",
+          "vertical_gyro",
+          "horizontal_gyro_mag",
+          "gyro_mag"
+        ],
+        "gravity_feature_report_channels": [
+          "vertical_linear_acc",
+          "horizontal_linear_acc_mag",
+          "total_acc_mag_minus_1",
+          "vertical_gyro",
+          "horizontal_gyro_mag",
+          "gyro_mag"
+        ],
+        "reload_channels": [
+          "vertical_linear_acc",
+          "horizontal_linear_acc_mag",
+          "total_acc_mag_minus_1",
+          "vertical_gyro",
+          "horizontal_gyro_mag",
+          "gyro_mag"
+        ]
+      },
+      "all_channel_lists_match": true,
+      "manual_column_order_max_abs_diff": 0.0,
+      "manual_column_order_pass": true
+    },
+    "scaler": {
+      "saved_mean": [
+        0.03527900576591492,
+        0.09360657632350922,
+        0.032327670603990555,
+        0.00013479722838383168,
+        0.26652786135673523,
+        0.3876795172691345
+      ],
+      "saved_scale": [
+        0.2654545307159424,
+        0.11816194653511047,
+        0.20638415217399597,
+        0.4258095920085907,
+        0.3526553213596344,
+        0.47583749890327454
+      ],
+      "fresh_fit_mean_max_abs_diff": 0.0,
+      "fresh_fit_scale_max_abs_diff": 0.0,
+      "fit_on_uci_train_only": true,
+      "saved_matches_fresh_fit": true,
+      "ms_transform_apply_max_abs_diff": 0.0,
+      "ms_transform_pass": true,
+      "scaler_fit_source": "fit_gravity_scalers(X_train_feat)",
+      "ms_eval_source": "saved_scalers.transform_signal(ms.X_raw)"
+    },
+    "calibration": {
+      "n_indices_saved": 200,
+      "n_indices_fresh": 200,
+      "matches_fresh_uci_train_indices": true,
+      "all_within_uci_train_length": true,
+      "n_windows_uci_train": 7352,
+      "n_windows_motionsense": 18530,
+      "uses_only_uci_train": true
+    },
+    "class_indices": {
+      "config_ACTIVITIES": [
+        "WALKING",
+        "WALKING_UPSTAIRS",
+        "WALKING_DOWNSTAIRS",
+        "SITTING",
+        "STANDING",
+        "LAYING"
+      ],
+      "uci_activity_labels_file": [
+        "WALKING",
+        "WALKING_UPSTAIRS",
+        "WALKING_DOWNSTAIRS",
+        "SITTING",
+        "STANDING",
+        "LAYING"
+      ],
+      "uci_labels_match_config": true,
+      "shared_labels": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "shared_activities": [
+        "WALKING",
+        "WALKING_UPSTAIRS",
+        "WALKING_DOWNSTAIRS",
+        "SITTING",
+        "STANDING"
+      ],
+      "motionsense_activity_map": {
+        "wlk": 0,
+        "ups": 1,
+        "dws": 2,
+        "sit": 3,
+        "std": 4
+      },
+      "motionsense_map_matches_shared": true,
+      "uci_train_labels_unique": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "uci_test_labels_unique": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "motionsense_labels_unique": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "motionsense_no_true_laying": true,
+      "all_pass": true
+    },
+    "model_manifests": {
+      "n_manifests_checked": 50,
+      "input_shape_expected": [
+        1,
+        128,
+        6
+      ],
+      "output_shape_expected": [
+        1,
+        6
+      ],
+      "all_input_shapes_match": true,
+      "all_output_shapes_match": true,
+      "example": {
+        "model": "dws_cnn",
+        "seed": 42,
+        "precision": "float32",
+        "input_shape": [
+          1,
+          128,
+          6
+        ],
+        "input_dtype": "float32",
+        "output_shape": [
+          1,
+          6
+        ],
+        "params": 11908
+      }
+    },
+    "filter_initialization": {
+      "gravity_filter": {
+        "order": 3,
+        "cutoff_hz": 0.3,
+        "sampling_rate_hz": 50.0,
+        "causal": true,
+        "sos": [
+          [
+            6.451849129090928e-06,
+            1.2903698258181855e-05,
+            6.451849129090928e-06,
+            1.0,
+            -0.9629940509502153,
+            0.0
+          ],
+          [
+            1.0,
+            1.0,
+            0.0,
+            1.0,
+            -1.9616121845004821,
+            0.9630069546484734
+          ]
+        ],
+        "shared_function": "gravity_features_from_signal uses module-level _GRAVITY_SOS",
+        "default_call_present_in_source": true,
+        "default_equals_explicit_zero_state_max_abs_diff": 0.0,
+        "initial_state": "zeros per complete UCI segment / complete MotionSense recording"
+      },
+      "motionsense_extra_preprocessing_filter": {
+        "order": 3,
+        "cutoff_hz": 20.0,
+        "sampling_rate_hz": 50.0,
+        "causal": true,
+        "sos": [
+          [
+            0.5276243825019432,
+            0.5276243825019432,
+            0.0,
+            1.0,
+            0.5095254494944288,
+            0.0
+          ],
+          [
+            1.0,
+            2.0,
+            1.0,
+            1.0,
+            1.2505164308487398,
+            0.5457233155094575
+          ]
+        ],
+        "default_equals_explicit_zero_state_max_abs_diff": 0.0,
+        "median_filter": "3-sample per channel applied before 20 Hz low-pass",
+        "initial_state": "zeros per complete MotionSense recording"
+      },
+      "n_filter_restarts": {
+        "uci_train_segments": 600,
+        "uci_test_segments": 257,
+        "motionsense_recordings": 312
+      },
+      "same_feature_function_for_both_datasets": true,
+      "pass": true
+    },
+    "all_pass": true
+  },
+  "posture_tests": {
+    "channel": "total_acc_mag_minus_1",
+    "unit": "g",
+    "subject_level_analysis": "mean over all window/time samples for each UCI test subject and posture; n=9 subjects",
+    "friedman": {
+      "statistic": 18.0,
+      "pvalue": 0.00012340980408667962,
+      "kendall_w": 1.0,
+      "n_subjects": 9,
+      "k_postures": 3
+    },
+    "pairwise": [
+      {
+        "pair": "SITTING - STANDING",
+        "mean_diff_g": -0.010565232087980431,
+        "sd_diff_g": 0.004758102596354185,
+        "cohens_dz": -2.220471684674446,
+        "paired_t_stat": -6.661415054023337,
+        "paired_t_p": 0.00015891688873125,
+        "wilcoxon_stat": 0.0,
+        "wilcoxon_p": 0.00390625,
+        "n_subjects": 9,
+        "n_positive": 0,
+        "n_negative": 9,
+        "subject_means_mean_a": 0.022518606544387906,
+        "subject_means_mean_b": 0.033083838632368336,
+        "paired_t_p_holm": 0.0003178337774625,
+        "wilcoxon_p_holm": 0.01171875
+      },
+      {
+        "pair": "SITTING - LAYING",
+        "mean_diff_g": 0.01643128970192936,
+        "sd_diff_g": 0.008934473435830552,
+        "cohens_dz": 1.8390887633101907,
+        "paired_t_stat": 5.517266289930571,
+        "paired_t_p": 0.0005621879688899107,
+        "wilcoxon_stat": 0.0,
+        "wilcoxon_p": 0.00390625,
+        "n_subjects": 9,
+        "n_positive": 9,
+        "n_negative": 0,
+        "subject_means_mean_a": 0.022518606544387906,
+        "subject_means_mean_b": 0.006087316842458543,
+        "paired_t_p_holm": 0.0005621879688899107,
+        "wilcoxon_p_holm": 0.01171875
+      },
+      {
+        "pair": "STANDING - LAYING",
+        "mean_diff_g": 0.02699652178990979,
+        "sd_diff_g": 0.010160812485578888,
+        "cohens_dz": 2.65692549963161,
+        "paired_t_stat": 7.970776498894832,
+        "paired_t_p": 4.483348945650831e-05,
+        "wilcoxon_stat": 0.0,
+        "wilcoxon_p": 0.00390625,
+        "n_subjects": 9,
+        "n_positive": 9,
+        "n_negative": 0,
+        "subject_means_mean_a": 0.033083838632368336,
+        "subject_means_mean_b": 0.006087316842458543,
+        "paired_t_p_holm": 0.00013450046836952493,
+        "wilcoxon_p_holm": 0.01171875
+      }
+    ]
+  }
+}

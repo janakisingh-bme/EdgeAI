@@ -1,0 +1,237 @@
+{
+  "channel_order": {
+    "channels": {
+      "FEATURE_CHANNELS": [
+        "vertical_linear_acc",
+        "horizontal_linear_acc_mag",
+        "total_acc_mag_minus_1",
+        "vertical_gyro",
+        "horizontal_gyro_mag",
+        "gyro_mag"
+      ],
+      "scalers_json_channels": [
+        "vertical_linear_acc",
+        "horizontal_linear_acc_mag",
+        "total_acc_mag_minus_1",
+        "vertical_gyro",
+        "horizontal_gyro_mag",
+        "gyro_mag"
+      ],
+      "gravity_feature_report_channels": [
+        "vertical_linear_acc",
+        "horizontal_linear_acc_mag",
+        "total_acc_mag_minus_1",
+        "vertical_gyro",
+        "horizontal_gyro_mag",
+        "gyro_mag"
+      ],
+      "reload_channels": [
+        "vertical_linear_acc",
+        "horizontal_linear_acc_mag",
+        "total_acc_mag_minus_1",
+        "vertical_gyro",
+        "horizontal_gyro_mag",
+        "gyro_mag"
+      ]
+    },
+    "all_channel_lists_match": true,
+    "manual_column_order_max_abs_diff": 0.0,
+    "manual_column_order_pass": true
+  },
+  "scaler": {
+    "saved_mean": [
+      0.03527900576591492,
+      0.09360657632350922,
+      0.032327670603990555,
+      0.00013479722838383168,
+      0.26652786135673523,
+      0.3876795172691345
+    ],
+    "saved_scale": [
+      0.2654545307159424,
+      0.11816194653511047,
+      0.20638415217399597,
+      0.4258095920085907,
+      0.3526553213596344,
+      0.47583749890327454
+    ],
+    "fresh_fit_mean_max_abs_diff": 0.0,
+    "fresh_fit_scale_max_abs_diff": 0.0,
+    "fit_on_uci_train_only": true,
+    "saved_matches_fresh_fit": true,
+    "ms_transform_apply_max_abs_diff": 0.0,
+    "ms_transform_pass": true,
+    "scaler_fit_source": "fit_gravity_scalers(X_train_feat)",
+    "ms_eval_source": "saved_scalers.transform_signal(ms.X_raw)"
+  },
+  "calibration": {
+    "n_indices_saved": 200,
+    "n_indices_fresh": 200,
+    "matches_fresh_uci_train_indices": true,
+    "all_within_uci_train_length": true,
+    "n_windows_uci_train": 7352,
+    "n_windows_motionsense": 18530,
+    "uses_only_uci_train": true
+  },
+  "class_indices": {
+    "config_ACTIVITIES": [
+      "WALKING",
+      "WALKING_UPSTAIRS",
+      "WALKING_DOWNSTAIRS",
+      "SITTING",
+      "STANDING",
+      "LAYING"
+    ],
+    "uci_activity_labels_file": [
+      "WALKING",
+      "WALKING_UPSTAIRS",
+      "WALKING_DOWNSTAIRS",
+      "SITTING",
+      "STANDING",
+      "LAYING"
+    ],
+    "uci_labels_match_config": true,
+    "shared_labels": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "shared_activities": [
+      "WALKING",
+      "WALKING_UPSTAIRS",
+      "WALKING_DOWNSTAIRS",
+      "SITTING",
+      "STANDING"
+    ],
+    "motionsense_activity_map": {
+      "wlk": 0,
+      "ups": 1,
+      "dws": 2,
+      "sit": 3,
+      "std": 4
+    },
+    "motionsense_map_matches_shared": true,
+    "uci_train_labels_unique": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "uci_test_labels_unique": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "motionsense_labels_unique": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "motionsense_no_true_laying": true,
+    "all_pass": true
+  },
+  "model_manifests": {
+    "n_manifests_checked": 50,
+    "input_shape_expected": [
+      1,
+      128,
+      6
+    ],
+    "output_shape_expected": [
+      1,
+      6
+    ],
+    "all_input_shapes_match": true,
+    "all_output_shapes_match": true,
+    "example": {
+      "model": "dws_cnn",
+      "seed": 42,
+      "precision": "float32",
+      "input_shape": [
+        1,
+        128,
+        6
+      ],
+      "input_dtype": "float32",
+      "output_shape": [
+        1,
+        6
+      ],
+      "params": 11908
+    }
+  },
+  "filter_initialization": {
+    "gravity_filter": {
+      "order": 3,
+      "cutoff_hz": 0.3,
+      "sampling_rate_hz": 50.0,
+      "causal": true,
+      "sos": [
+        [
+          6.451849129090928e-06,
+          1.2903698258181855e-05,
+          6.451849129090928e-06,
+          1.0,
+          -0.9629940509502153,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0,
+          1.0,
+          -1.9616121845004821,
+          0.9630069546484734
+        ]
+      ],
+      "shared_function": "gravity_features_from_signal uses module-level _GRAVITY_SOS",
+      "default_call_present_in_source": true,
+      "default_equals_explicit_zero_state_max_abs_diff": 0.0,
+      "initial_state": "zeros per complete UCI segment / complete MotionSense recording"
+    },
+    "motionsense_extra_preprocessing_filter": {
+      "order": 3,
+      "cutoff_hz": 20.0,
+      "sampling_rate_hz": 50.0,
+      "causal": true,
+      "sos": [
+        [
+          0.5276243825019432,
+          0.5276243825019432,
+          0.0,
+          1.0,
+          0.5095254494944288,
+          0.0
+        ],
+        [
+          1.0,
+          2.0,
+          1.0,
+          1.0,
+          1.2505164308487398,
+          0.5457233155094575
+        ]
+      ],
+      "default_equals_explicit_zero_state_max_abs_diff": 0.0,
+      "median_filter": "3-sample per channel applied before 20 Hz low-pass",
+      "initial_state": "zeros per complete MotionSense recording"
+    },
+    "n_filter_restarts": {
+      "uci_train_segments": 600,
+      "uci_test_segments": 257,
+      "motionsense_recordings": 312
+    },
+    "same_feature_function_for_both_datasets": true,
+    "pass": true
+  },
+  "all_pass": true
+}
