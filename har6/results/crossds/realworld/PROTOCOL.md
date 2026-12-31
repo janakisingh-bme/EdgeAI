@@ -10,6 +10,28 @@ threshold/bias tuning, scaler fitting, or preprocessing changes are allowed.
 The Phase 1 and Phase 2 frozen artifacts under `har6/results/` must not be
 modified.
 
+## Amendment 1 (made before any RealWorld prediction)
+
+This amendment was recorded on 2026-12-31 **before any RealWorld model
+inference**; the evaluation directory did not exist and no prediction had been
+made. It changes only where the 2 s trim is applied. All other dataset, model,
+scaler, feature, labeling and reporting rules are unchanged.
+
+The first and last 2 s are trimmed only from each original paired trial
+recording timeline (the synchronized common 50 Hz grid from its first to its
+last sample), not from internal segments created by gap splitting. Parsing,
+synchronization, gap splitting, per-segment filter resets and scaling are
+unchanged. After trial-boundary trimming, any segment with fewer than 128
+samples remaining is discarded and produces no windows.
+
+Two hypotheses are recorded here before any prediction:
+
+* **(a)** Phase 2 gravity-aligned models may predict waist `sitting` and
+  `standing` as `LAYING`, because their acceleration magnitude minus 1 is
+  about 0.01 g or less.
+* **(b)** Original raw-channel baseline models should transfer better on
+  `waist` than on `thigh`.
+
 ## 1. Data, positions, activities and label mapping
 
 * Dataset root: `realworld2016_dataset/` (adult RealWorld 2016, subjects
@@ -72,18 +94,23 @@ All rules below are fixed before seeing any prediction.
      `har6/crossds/preprocess.py` chain to each complete synchronized
      segment: per-channel 3-sample median filter (`mode="nearest"`), then a
      causal 3rd-order Butterworth 20 Hz low-pass at 50 Hz (`sosfilt`, zero
-     initial state). Trim the first and last 2 s (100 samples at 50 Hz), cut
-     128-sample windows with step 64, and apply the frozen UCI raw-channel
-     signal scaler `har6/results/scalers.json`. No scaler is refit.
+     initial state). The filters reset in each gap-split segment. Then trim
+     the first and last 2 s (100 samples at 50 Hz) only at the start and end
+     of the original paired trial recording timeline (Amendment 1), not at
+     internal gap boundaries. Cut 128-sample windows with step 64, and apply
+     the frozen UCI raw-channel signal scaler `har6/results/scalers.json`. No
+     scaler is refit.
    * **Phase 2 gravity-aligned models:** apply the same 3-sample median +
-     causal 20 Hz low-pass chain to each complete segment, then compute the
-     six gravity features on the complete filtered segment with
-     `gravity_features_from_signal`: causal 3rd-order 0.3 Hz Butterworth
-     gravity estimate at 50 Hz, zero initial state per segment, and the six
-     features `vertical_linear_acc`, `horizontal_linear_acc_mag`,
-     `total_acc_mag_minus_1`, `vertical_gyro`, `horizontal_gyro_mag`,
-     `gyro_mag`. Trim the first and last 2 s, cut 128-sample windows with
-     step 64, and apply the frozen UCI gravity scaler
+     causal 20 Hz low-pass chain to each complete segment, resetting filters
+     in each segment, then compute the six gravity features on the complete
+     filtered segment with `gravity_features_from_signal`: causal 3rd-order
+     0.3 Hz Butterworth gravity estimate at 50 Hz, zero initial state per
+     segment, and the six features `vertical_linear_acc`,
+     `horizontal_linear_acc_mag`, `total_acc_mag_minus_1`, `vertical_gyro`,
+     `horizontal_gyro_mag`, `gyro_mag`. Trim the first and last 2 s only at
+     the start and end of the original paired trial recording timeline
+     (Amendment 1), not at internal gap boundaries. Cut 128-sample windows
+     with step 64, and apply the frozen UCI gravity scaler
      `har6/results/crossds/gravity/scalers.json`. No scaler is refit.
 
    The baseline feature/scaler definition and the gravity feature/scaler
@@ -92,9 +119,11 @@ All rules below are fixed before seeing any prediction.
    application pipeline and is not changed for this test. The median filter
    is retained for both families.
 
-7. Segments with fewer than 128 samples after trimming produce no windows.
-   Every window inherits its subject, activity/class, position and trial.
-   Windows are not pooled across positions, subjects, activities or trials.
+7. After applying the trial-boundary trim (Amendment 1), any gap-split
+   segment with fewer than 128 samples remaining is discarded and produces no
+   windows. Every window inherits its subject, activity/class, position and
+   trial. Windows are not pooled across positions, subjects, activities or
+   trials.
 
 ## 3. Frozen models
 
@@ -130,6 +159,9 @@ not invoke any model. The preflight checks and reports:
   conversion to g, and gyroscope units in rad/s;
 * exact label mapping and per-class presence;
 * window counts overall, by position/activity, and by subject/activity;
+* the gap-duration distribution for consecutive-sample timestamp gaps
+  strictly greater than 0.2 s, separately for raw acceleration, raw
+  gyroscope, and common synchronized segment boundaries;
 * per-activity, six-channel statistics (mean, SD, 5th/95th percentiles,
   min/max) for the raw-channel baseline inputs and gravity-feature inputs,
   both unscaled and after the frozen scaler, for both positions.

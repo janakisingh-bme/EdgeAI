@@ -46,6 +46,7 @@ from .realworld_data import (
     synchronize_trial,
     tflite_path,
 )
+from .preprocess import TRIM_SAMPLES
 
 # These are deliberately broad physical sanity ranges; the actual values are
 # printed in full for user review.  They are not tuning thresholds.
@@ -53,6 +54,13 @@ ACC_MEAN_MPS2_RANGE = (5.0, 15.0)
 GYRO_MEAN_RADS_MAX = 5.0
 GYRO_MAX_RADS_MAX = 100.0
 TIMESTAMP_MS_RANGE = (1_400_000_000_000, 1_600_000_000_000)
+GAP_BIN_SPECS = (
+    ("bin_200_500ms", 200, 500),
+    ("bin_500_1000ms", 500, 1000),
+    ("bin_1000_2000ms", 1000, 2000),
+    ("bin_2000_5000ms", 2000, 5000),
+    ("bin_gt_5000ms", 5000, None),
+)
 
 
 def _sha256(path: Path) -> str:
@@ -262,6 +270,7 @@ def run_preflight() -> int:
     subject_activity_rows: list[dict] = []
     segment_rows: list[dict] = []
     channel_rows: list[dict] = []
+    gap_rows: list[dict] = []
     position_diag: dict[str, dict] = {}
     activity_diag: dict[str, dict] = {}
 
@@ -347,6 +356,23 @@ def run_preflight() -> int:
                     sync = meta["sync"]
                     a_st = sync["acc"]
                     g_st = sync["gyr"]
+                    for source_key, source_name in (
+                        ("acc_gap_durations_ms", "acc"),
+                        ("gyr_gap_durations_ms", "gyr"),
+                        ("common_gap_durations_ms", "common_sync"),
+                    ):
+                        for duration_ms in sync[source_key]:
+                            gap_rows.append(
+                                {
+                                    "position": position,
+                                    "subject": int(subject),
+                                    "activity": activity,
+                                    "label": int(label),
+                                    "trial": int(trial),
+                                    "source": source_name,
+                                    "duration_ms": int(duration_ms),
+                                }
+                            )
                     subject_trials += 1
                     act_agg["n_trials"] += 1
                     pos_agg["n_trials"] += 1
@@ -425,6 +451,11 @@ def run_preflight() -> int:
                                     .reshape(-1)
                                     .astype(np.float32, copy=True)
                                 )
+                        analyzed_samples = int(
+                            seg.n_samples
+                            - seg.trim_start_samples
+                            - seg.trim_end_samples
+                        )
                         segment_rows.append(
                             {
                                 "position": position,
@@ -437,6 +468,13 @@ def run_preflight() -> int:
                                 "t_end_ms": int(seg.t_end_ms),
                                 "duration_s": float(seg.n_samples / 50.0),
                                 "n_samples_50hz": int(seg.n_samples),
+                                "trim_start_samples": int(
+                                    seg.trim_start_samples
+                                ),
+                                "trim_end_samples": int(
+                                    seg.trim_end_samples
+                                ),
+                                "analyzed_samples": analyzed_samples,
                                 "n_windows": n_windows,
                             }
                         )
@@ -539,6 +577,63 @@ def run_preflight() -> int:
     subject_activity_df = pd.DataFrame(subject_activity_rows)
     segment_df = pd.DataFrame(segment_rows)
     channel_df = pd.DataFrame(channel_rows)
+    gap_df = pd.DataFrame(
+        gap_rows,
+        columns=[
+            "position",
+            "subject",
+            "activity",
+            "label",
+            "trial",
+            "source",
+            "duration_ms",
+        ],
+    )
+
+    gap_summary_rows = []
+    for position in POSITIONS:
+        for source in ("acc", "gyr", "common_sync"):
+            vals = gap_df[
+                (gap_df["position"] == position)
+                & (gap_df["source"] == source)
+            ]["duration_ms"].to_numpy(dtype=np.float64)
+            row = {
+                "position": position,
+                "source": source,
+                "n": int(len(vals)),
+            }
+            if len(vals):
+                row.update(
+                    {
+                        "mean_ms": float(vals.mean()),
+                        "min_ms": float(vals.min()),
+                        "p25_ms": float(np.percentile(vals, 25)),
+                        "median_ms": float(np.percentile(vals, 50)),
+                        "p75_ms": float(np.percentile(vals, 75)),
+                        "p95_ms": float(np.percentile(vals, 95)),
+                        "max_ms": float(vals.max()),
+                    }
+                )
+            else:
+                row.update(
+                    {
+                        "mean_ms": 0.0,
+                        "min_ms": 0.0,
+                        "p25_ms": 0.0,
+                        "median_ms": 0.0,
+                        "p75_ms": 0.0,
+                        "p95_ms": 0.0,
+                        "max_ms": 0.0,
+                    }
+                )
+            for label, lo, hi in GAP_BIN_SPECS:
+                if hi is None:
+                    count = int(np.sum(vals > lo))
+                else:
+                    count = int(np.sum((vals > lo) & (vals <= hi)))
+                row[label] = count
+            gap_summary_rows.append(row)
+    gap_summary_df = pd.DataFrame(gap_summary_rows)
 
     units_df.to_csv(PREFLIGHT_DIR / "units_summary.csv", index=False)
     window_df.to_csv(PREFLIGHT_DIR / "window_counts.csv", index=False)
@@ -547,6 +642,10 @@ def run_preflight() -> int:
     )
     segment_df.to_csv(PREFLIGHT_DIR / "segment_summary.csv", index=False)
     channel_df.to_csv(PREFLIGHT_DIR / "channel_stats.csv", index=False)
+    gap_df.to_csv(PREFLIGHT_DIR / "gap_durations.csv", index=False)
+    gap_summary_df.to_csv(
+        PREFLIGHT_DIR / "gap_duration_summary.csv", index=False
+    )
 
     # Hard/provisional checks for the gate.
     mapping_ok = all(
@@ -589,6 +688,10 @@ def run_preflight() -> int:
             for p in position_diag.values()
         )
     )
+    gap_diagnostics_ok = bool(
+        len(gap_summary_df) == len(POSITIONS) * 3
+        and (gap_summary_df["n"] > 0).all()
+    )
     # Duplicate/out-of-order are handled by the loader; report them rather than
     # treating their presence as a failure.
     checks = {
@@ -602,6 +705,7 @@ def run_preflight() -> int:
         "units_acc_mps2_and_g_plausible": units_acc_ok,
         "units_gyro_rads_plausible": units_gyro_ok,
         "timestamps_ms_plausible": timestamps_ok,
+        "gap_duration_diagnostics_present": gap_diagnostics_ok,
     }
     gate_passed = bool(all(checks.values()))
     preflight = {
@@ -622,6 +726,23 @@ def run_preflight() -> int:
         "gate_passed": gate_passed,
         "positions_diagnostics": position_diag,
         "activity_diagnostics": activity_diag,
+        "gap_duration_summary": json.loads(
+            gap_summary_df.to_json(orient="records")
+        ),
+        "gap_duration_definition": (
+            "consecutive-sample timestamp difference in ms, split when >200 ms; "
+            "common_sync gaps are between consecutive common-grid segments"
+        ),
+        "amendment": {
+            "id": 1,
+            "recorded_before_any_prediction": True,
+            "trim_rule": (
+                "2 s only at start and end of each original paired trial "
+                "timeline; not at internal gap boundaries"
+            ),
+            "filters_reset_per_segment": True,
+            "discard_segments_shorter_than_128_after_trim": True,
+        },
         "preprocessing": {
             "sampling_rate_hz": 50.0,
             "sample_period_ms": SAMPLE_PERIOD_MS,
@@ -630,7 +751,13 @@ def run_preflight() -> int:
             "acc_conversion": f"m/s^2 / {ACC_STANDARD_GRAVITY} -> g",
             "gyro_units": "rad/s unchanged",
             "ios_sign_flip": False,
-            "trim_samples_each_end": 100,
+            "trim_samples_each_trial_end": TRIM_SAMPLES,
+            "trim_rule": (
+                "2 s only at start/end of original paired trial timeline; "
+                "not at internal gap splits"
+            ),
+            "trim_applied_per_segment": False,
+            "filter_reset_per_segment": True,
             "window_length": 128,
             "window_step": 64,
             "median_filter": "3-sample per-channel median, mode=nearest",
@@ -657,6 +784,10 @@ def run_preflight() -> int:
         "",
         f"Protocol: `{PROTOCOL_PATH.relative_to(config.PROJECT_ROOT)}` "
         f"(SHA-256 `{freeze['protocol'].get('sha256', 'missing')}`).",
+        "Amendment 1 applied before any prediction: trim 2 s only at the start "
+        "and end of each original paired trial recording, not at internal gap "
+        "splits; filters reset per segment and segments shorter than 128 "
+        "samples after trial-boundary trimming are discarded.",
         "",
         "## Gate summary",
         "",
@@ -748,15 +879,48 @@ def run_preflight() -> int:
         "interpolation. Duplicate timestamps are averaged; out-of-order rows "
         "are sorted before synchronization.",
         "",
+        "### Gap-duration distribution (>0.2 s)",
+        "",
+        "Gap duration is the consecutive-sample timestamp difference in "
+        "milliseconds. `acc` and `gyr` are raw sensor gaps; `common_sync` is "
+        "the timestamp difference between consecutive common-grid segments. "
+        "Bins are left-open/right-closed in seconds except the final >5 s "
+        "bin.",
+        "",
+        "| position | source | n | min ms | p25 ms | median ms | p75 ms | "
+        "p95 ms | max ms | 0.2–0.5 s | 0.5–1 s | 1–2 s | 2–5 s | >5 s |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for position in POSITIONS:
+        for source in ("acc", "gyr", "common_sync"):
+            row = gap_summary_df[
+                (gap_summary_df["position"] == position)
+                & (gap_summary_df["source"] == source)
+            ].iloc[0]
+            lines.append(
+                f"| {position} | {source} | {int(row['n'])} | "
+                f"{row['min_ms']:.1f} | {row['p25_ms']:.1f} | "
+                f"{row['median_ms']:.1f} | {row['p75_ms']:.1f} | "
+                f"{row['p95_ms']:.1f} | {row['max_ms']:.1f} | "
+                f"{int(row['bin_200_500ms'])} | "
+                f"{int(row['bin_500_1000ms'])} | "
+                f"{int(row['bin_1000_2000ms'])} | "
+                f"{int(row['bin_2000_5000ms'])} | "
+                f"{int(row['bin_gt_5000ms'])} |"
+            )
+    lines += [
+        "",
         "## 3. Window counts",
         "",
-        "Preprocessing: complete synchronized segment -> 3-sample median + "
-        "causal 20 Hz Butterworth -> (gravity filter/features for Phase 2) -> "
-        "trim 2 s each end -> 128-sample windows, step 64. Short segments "
-        "with fewer than 128 samples after trimming produce zero windows.",
+        "Preprocessing per gap-split segment (filters reset per segment): "
+        "3-sample median + causal 20 Hz Butterworth -> (gravity filter/features "
+        "for Phase 2) -> apply 2 s trim only at the start/end of the original "
+        "paired trial timeline (not internal gap boundaries, Amendment 1) -> "
+        "128-sample windows, step 64. Segments with fewer than 128 samples "
+        "remaining after trial-boundary trimming are discarded (no windows).",
         "",
         "| position | activity | label | subjects | trials | common segments | "
-        "short/no-window | retained segments | windows |",
+        "discarded/no-window | retained segments | windows |",
         "|---|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for _, row in window_df.iterrows():
@@ -783,8 +947,8 @@ def run_preflight() -> int:
     lines += [
         "",
         "Full per-subject/per-activity window counts are in "
-        "`window_counts_by_subject_activity.csv`; per-segment counts are in "
-        "`segment_summary.csv`.",
+        "`window_counts_by_subject_activity.csv`; per-segment counts and "
+        "trial-boundary trim amounts are in `segment_summary.csv`.",
         "",
         "## 4. Per-activity six-channel statistics",
         "",
@@ -866,7 +1030,8 @@ def run_preflight() -> int:
         "100 TFLite models, model manifests, scalers and protocol.",
         "* `units_summary.csv`, `window_counts.csv`, "
         "`window_counts_by_subject_activity.csv`, `segment_summary.csv`, "
-        "`channel_stats.csv`.",
+        "`channel_stats.csv`, `gap_durations.csv`, "
+        "`gap_duration_summary.csv`.",
         "",
         "**Next step:** wait for explicit user approval. Do not run "
         "evaluation or invoke any model until approved.",

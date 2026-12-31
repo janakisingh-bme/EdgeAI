@@ -96,6 +96,9 @@ class Segment:
     n_samples: int
     acc_mps2: np.ndarray   # (n, 3), synchronized 50 Hz, original RealWorld signs
     gyro_rads: np.ndarray  # (n, 3), synchronized 50 Hz, rad/s
+    # Samples to drop only for the 2 s trial-start / trial-end trim.
+    trim_start_samples: int = 0
+    trim_end_samples: int = 0
 
 
 def subject_ids() -> list[int]:
@@ -253,6 +256,11 @@ def _clean_sensor(
         sums = np.zeros((len(unique_times), 3), dtype=np.float64)
         np.add.at(sums, inverse, values)
         values = sums / counts[:, None]
+    diffs = (
+        np.diff(unique_times)
+        if len(unique_times) > 1
+        else np.empty(0, dtype=np.int64)
+    )
     stats = {
         "n_raw_samples": int(len(frame)),
         "n_unique_times": int(len(unique_times)),
@@ -260,12 +268,11 @@ def _clean_sensor(
         "out_of_order_timestamps": out_of_order,
         "first_time_ms": int(unique_times[0]),
         "last_time_ms": int(unique_times[-1]),
-        "min_gap_ms": int(np.min(np.diff(unique_times)))
-        if len(unique_times) > 1
-        else 0,
-        "max_gap_ms": int(np.max(np.diff(unique_times)))
-        if len(unique_times) > 1
-        else 0,
+        "min_gap_ms": int(np.min(diffs)) if len(diffs) else 0,
+        "max_gap_ms": int(np.max(diffs)) if len(diffs) else 0,
+        "gap_durations_gt_200ms_ms": [
+            int(value) for value in diffs[diffs > MAX_GAP_MS]
+        ],
     }
     return unique_times, values, stats
 
@@ -282,6 +289,35 @@ def _continuous_intervals(
         (int(times[start]), int(times[end - 1]))
         for start, end in zip(starts, ends)
     ]
+
+
+def trim_trial_boundaries(segments: list[Segment]) -> None:
+    """Mark the 2 s trial-start / trial-end trim on synchronized segments.
+
+    The trim is applied only at the start and end of the original paired
+    trial timeline.  Internal gap-split boundaries are left untouched.
+    """
+    if not segments:
+        return
+    trial_start_ms = segments[0].t_start_ms
+    trial_end_ms = segments[-1].t_end_ms
+    keep_from_ms = trial_start_ms + TRIM_SAMPLES * SAMPLE_PERIOD_MS
+    keep_until_ms = trial_end_ms - TRIM_SAMPLES * SAMPLE_PERIOD_MS
+    for segment in segments:
+        times_ms = (
+            segment.t_start_ms
+            + np.arange(segment.n_samples, dtype=np.int64) * SAMPLE_PERIOD_MS
+        )
+        keep = (times_ms >= keep_from_ms) & (times_ms <= keep_until_ms)
+        indices = np.flatnonzero(keep)
+        if len(indices) == 0:
+            segment.trim_start_samples = int(segment.n_samples)
+            segment.trim_end_samples = 0
+        else:
+            segment.trim_start_samples = int(indices[0])
+            segment.trim_end_samples = int(
+                segment.n_samples - 1 - indices[-1]
+            )
 
 
 def synchronize_trial(
@@ -353,6 +389,12 @@ def synchronize_trial(
             i += 1
             j += 1
 
+    trim_trial_boundaries(segments)
+    common_gap_durations = [
+        int(segments[k + 1].t_start_ms - segments[k].t_end_ms)
+        for k in range(len(segments) - 1)
+        if segments[k + 1].t_start_ms - segments[k].t_end_ms > MAX_GAP_MS
+    ]
     meta = {
         "sync": {
             "acc": acc_stats,
@@ -361,22 +403,34 @@ def synchronize_trial(
             "gyr_intervals": len(gyro_intervals),
             "acc_gaps_gt_200ms": max(0, len(acc_intervals) - 1),
             "gyr_gaps_gt_200ms": max(0, len(gyro_intervals) - 1),
+            "acc_gap_durations_ms": acc_stats[
+                "gap_durations_gt_200ms_ms"
+            ],
+            "gyr_gap_durations_ms": gyro_stats[
+                "gap_durations_gt_200ms_ms"
+            ],
+            "common_gap_durations_ms": common_gap_durations,
             "common_segments": len(segments),
             "synchronized_samples": int(
                 sum(seg.n_samples for seg in segments)
             ),
+            "trim_start_ms": TRIM_SAMPLES * SAMPLE_PERIOD_MS,
+            "trim_end_ms": TRIM_SAMPLES * SAMPLE_PERIOD_MS,
         }
     }
     return segments, meta
 
 
-def window_array(signal: np.ndarray) -> np.ndarray:
-    """Trim 2 s from each end, then 128-sample windows with step 64."""
+def window_array(
+    signal: np.ndarray,
+    trim_start: int = 0,
+    trim_end: int = 0,
+) -> np.ndarray:
+    """Apply trial-boundary trim samples, then cut 128-sample windows."""
     arr = np.asarray(signal)
-    if arr.shape[0] > 2 * TRIM_SAMPLES:
-        trimmed = arr[TRIM_SAMPLES:-TRIM_SAMPLES]
-    else:
-        trimmed = arr[:0]
+    start = max(0, int(trim_start))
+    stop = arr.shape[0] - max(0, int(trim_end))
+    trimmed = arr[start:stop] if stop > start else arr[:0]
     if trimmed.shape[0] < WINDOW_LENGTH:
         return np.empty(
             (0, WINDOW_LENGTH, len(FEATURE_CHANNELS)), dtype=np.float32
@@ -406,13 +460,21 @@ def preprocess_segment_windows(
     """
     acc_g = np.asarray(segment.acc_mps2, dtype=np.float64) * ACC_MPS2_TO_G
     gyro = np.asarray(segment.gyro_rads, dtype=np.float64)
-    # Existing Phase 1 preprocessing: median-3 then causal 20 Hz low-pass.
+    # Existing Phase 1 preprocessing: median-3 then causal 20 Hz low-pass,
+    # with filters reset for every gap-split segment (full segment is filtered).
     processed = _preprocess_recording(acc_g, gyro)
-    raw_windows = window_array(processed)
     gravity_features, _ = gravity_features_from_signal(
         processed[:, :3], processed[:, 3:]
     )
-    gravity_windows = window_array(gravity_features)
+    # Trial-start / trial-end trim only; internal gap boundaries are not trimmed.
+    raw_windows = window_array(
+        processed, segment.trim_start_samples, segment.trim_end_samples
+    )
+    gravity_windows = window_array(
+        gravity_features,
+        segment.trim_start_samples,
+        segment.trim_end_samples,
+    )
     if raw_windows.shape[0] != gravity_windows.shape[0]:
         raise RuntimeError("Raw and gravity window counts differ")
     return raw_windows, gravity_windows
