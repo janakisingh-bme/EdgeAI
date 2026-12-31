@@ -1,0 +1,41 @@
+{
+  "note": "orientation diagnostic, chosen after seeing Phase 1; post-hoc rotation x'=-y, y'=x, z'=z applied to MotionSense acc and gyro before the frozen UCI scalers; UCI-HAR is waist-mounted, MotionSense is front trouser pocket",
+  "rotation": {
+    "x_prime": "-y",
+    "y_prime": "x",
+    "z_prime": "z",
+    "applied_to": "both total_acc and body_gyro"
+  },
+  "dataset_mounting": {
+    "uci_har": "waist-mounted",
+    "motionsense": "front trouser pocket"
+  },
+  "original_motionsense_channel_means": {
+    "total_acc_x": -0.03490430861711502,
+    "total_acc_y": -0.7667648196220398,
+    "total_acc_z": 0.10523220151662827,
+    "body_gyro_x": 0.0030808134470134974,
+    "body_gyro_y": 0.014745093882083893,
+    "body_gyro_z": 0.014432291500270367
+  },
+  "rotated_motionsense_channel_means": {
+    "total_acc_x": 0.7667648196220398,
+    "total_acc_y": -0.03490430861711502,
+    "total_acc_z": 0.10523220151662827,
+    "body_gyro_x": -0.014745093882083893,
+    "body_gyro_y": 0.0030808134470134974,
+    "body_gyro_z": 0.014432291500270367
+  },
+  "uci_test_channel_means": {
+    "total_acc_x": 0.8172633029459471,
+    "total_acc_y": 0.004349350921069339,
+    "total_acc_z": 0.08067054811540902,
+    "body_gyro_x": -0.013185089643649011,
+    "body_gyro_y": 0.0014554008704358982,
+    "body_gyro_z": 0.002849609005629851
+  },
+  "mean_acc_magnitude_original_g": 1.0450727939605713,
+  "mean_acc_magnitude_rotated_g": 1.0450727939605713,
+  "n_windows": 18530,
+  "n_subjects": 24
+}
