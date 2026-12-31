@@ -1,0 +1,281 @@
+{
+  "motionsense": {
+    "source_dir": "C:\\Users\\nandi\\OneDrive\\Desktop\\tinyml\\archive\\A_DeviceMotion_data\\A_DeviceMotion_data",
+    "n_recordings": 312,
+    "n_windows": 18530,
+    "n_subjects": 24,
+    "window_length": 128,
+    "step": 64,
+    "trim_seconds": 2.0,
+    "activity_order": [
+      "WALKING",
+      "WALKING_UPSTAIRS",
+      "WALKING_DOWNSTAIRS",
+      "SITTING",
+      "STANDING"
+    ],
+    "activity_labels": {
+      "WALKING": 0,
+      "WALKING_UPSTAIRS": 1,
+      "WALKING_DOWNSTAIRS": 2,
+      "SITTING": 3,
+      "STANDING": 4
+    },
+    "channel_statistics": [
+      {
+        "channel": "total_acc_x",
+        "mean": -0.034904308512631724,
+        "std": 0.3825773022293808,
+        "min": -3.317655324935913,
+        "max": 3.2127556800842285,
+        "median": -0.022102423012256622
+      },
+      {
+        "channel": "total_acc_y",
+        "mean": -0.7667647439257074,
+        "std": 0.47154835384068794,
+        "min": -5.3195481300354,
+        "max": 3.625880718231201,
+        "median": -0.8877758681774139
+      },
+      {
+        "channel": "total_acc_z",
+        "mean": 0.1052321661443809,
+        "std": 0.4760118529931277,
+        "min": -3.58217191696167,
+        "max": 4.646766662597656,
+        "median": 0.03540639765560627
+      },
+      {
+        "channel": "body_gyro_x",
+        "mean": 0.0030808126001503787,
+        "std": 1.0443812989319847,
+        "min": -7.823143005371094,
+        "max": 7.279605865478516,
+        "median": -0.00040138649637810886
+      },
+      {
+        "channel": "body_gyro_y",
+        "mean": 0.01474509116267027,
+        "std": 0.9214743707595323,
+        "min": -10.892760276794434,
+        "max": 10.4422025680542,
+        "median": 0.0003454937832430005
+      },
+      {
+        "channel": "body_gyro_z",
+        "mean": 0.014432289088898584,
+        "std": 0.6122802580760639,
+        "min": -6.876996040344238,
+        "max": 7.829787254333496,
+        "median": 0.0002306975075043738
+      }
+    ],
+    "activity_acc_statistics": [
+      {
+        "dataset": "motionsense",
+        "label": 0,
+        "activity": "WALKING",
+        "n_windows": 5046,
+        "n_samples": 645888,
+        "mean_acc_x_g": -0.0101448648925491,
+        "mean_acc_y_g": -0.9540918135072092,
+        "mean_acc_z_g": 0.028367426060445268,
+        "mean_acc_magnitude_g": 1.1089883065553894,
+        "std_acc_magnitude_g": 0.5011500356476567
+      },
+      {
+        "dataset": "motionsense",
+        "label": 1,
+        "activity": "WALKING_UPSTAIRS",
+        "n_windows": 2121,
+        "n_samples": 271488,
+        "mean_acc_x_g": -0.006789662153525139,
+        "mean_acc_y_g": -0.8987177881424541,
+        "mean_acc_z_g": 0.09467366430494886,
+        "mean_acc_magnitude_g": 1.0541746697825838,
+        "std_acc_magnitude_g": 0.3580965773083073
+      },
+      {
+        "dataset": "motionsense",
+        "label": 2,
+        "activity": "WALKING_DOWNSTAIRS",
+        "n_windows": 1726,
+        "n_samples": 220928,
+        "mean_acc_x_g": -0.05058761453136597,
+        "mean_acc_y_g": -0.8916436459413764,
+        "mean_acc_z_g": 0.06591185236364365,
+        "mean_acc_magnitude_g": 1.0728416264612932,
+        "std_acc_magnitude_g": 0.4416464722993856
+      },
+      {
+        "dataset": "motionsense",
+        "label": 3,
+        "activity": "SITTING",
+        "n_windows": 5072,
+        "n_samples": 649216,
+        "mean_acc_x_g": -0.12072581335345924,
+        "mean_acc_y_g": -0.313230823998307,
+        "mean_acc_z_g": 0.305672740714778,
+        "mean_acc_magnitude_g": 1.0030588344654625,
+        "std_acc_magnitude_g": 0.009554772638416448
+      },
+      {
+        "dataset": "motionsense",
+        "label": 4,
+        "activity": "STANDING",
+        "n_windows": 4565,
+        "n_samples": 584320,
+        "mean_acc_x_g": 0.025947551576395785,
+        "mean_acc_y_g": -0.955079805722148,
+        "mean_acc_z_g": -0.012733588898450906,
+        "mean_acc_magnitude_g": 1.0063744027286605,
+        "std_acc_magnitude_g": 0.013417322999750908
+      }
+    ],
+    "overall_mean_acc_magnitude_g": 1.0490875679986778
+  },
+  "uci_test": {
+    "n_windows": 2947,
+    "n_subjects": 9,
+    "activity_order": [
+      "WALKING",
+      "WALKING_UPSTAIRS",
+      "WALKING_DOWNSTAIRS",
+      "SITTING",
+      "STANDING",
+      "LAYING"
+    ],
+    "channel_statistics": [
+      {
+        "channel": "total_acc_x",
+        "mean": 0.8172633029459471,
+        "std": 0.40651260336738926,
+        "min": -0.2777351140975952,
+        "max": 2.1126821041107178,
+        "median": 0.9599848091602325
+      },
+      {
+        "channel": "total_acc_y",
+        "mean": 0.004349350921069339,
+        "std": 0.4120405166876498,
+        "min": -1.5882110595703125,
+        "max": 1.1343129873275757,
+        "median": -0.08602939546108246
+      },
+      {
+        "channel": "total_acc_z",
+        "mean": 0.08067054811540902,
+        "std": 0.3079252016396752,
+        "min": -1.3475010395050049,
+        "max": 1.043383002281189,
+        "median": 0.04490409046411514
+      },
+      {
+        "channel": "body_gyro_x",
+        "mean": -0.013185089643649011,
+        "std": 0.39651639822921975,
+        "min": -3.4317009449005127,
+        "max": 3.2930901050567627,
+        "median": -0.0006321258842945099
+      },
+      {
+        "channel": "body_gyro_y",
+        "mean": 0.0014554008704358982,
+        "std": 0.340445242407525,
+        "min": -3.155205011367798,
+        "max": 3.468111038208008,
+        "median": -0.0011098709655925632
+      },
+      {
+        "channel": "body_gyro_z",
+        "mean": 0.002849609005629851,
+        "std": 0.2494160161542331,
+        "min": -2.623059034347534,
+        "max": 1.8463799953460693,
+        "median": 0.0008447695290669799
+      }
+    ],
+    "activity_acc_statistics": [
+      {
+        "dataset": "uci_test",
+        "label": 0,
+        "activity": "WALKING",
+        "n_windows": 496,
+        "n_samples": 63488,
+        "mean_acc_x_g": 0.9996587642935112,
+        "mean_acc_y_g": -0.17206962937953477,
+        "mean_acc_z_g": -0.03169385317357435,
+        "mean_acc_magnitude_g": 1.050403415326817,
+        "std_acc_magnitude_g": 0.23424681685965426
+      },
+      {
+        "dataset": "uci_test",
+        "label": 1,
+        "activity": "WALKING_UPSTAIRS",
+        "n_windows": 471,
+        "n_samples": 60288,
+        "mean_acc_x_g": 0.9557752837440555,
+        "mean_acc_y_g": -0.2541082082762562,
+        "mean_acc_z_g": -0.13118391462764697,
+        "mean_acc_magnitude_g": 1.0459861909361228,
+        "std_acc_magnitude_g": 0.25199155484816144
+      },
+      {
+        "dataset": "uci_test",
+        "label": 2,
+        "activity": "WALKING_DOWNSTAIRS",
+        "n_windows": 420,
+        "n_samples": 53760,
+        "mean_acc_x_g": 0.9965953024278861,
+        "mean_acc_y_g": -0.15304489498484322,
+        "mean_acc_z_g": -0.04199302010304882,
+        "mean_acc_magnitude_g": 1.0416200076696507,
+        "std_acc_magnitude_g": 0.3555090398908128
+      },
+      {
+        "dataset": "uci_test",
+        "label": 3,
+        "activity": "SITTING",
+        "n_windows": 491,
+        "n_samples": 62848,
+        "mean_acc_x_g": 0.9730843154243108,
+        "mean_acc_y_g": 0.09140495349982261,
+        "mean_acc_z_g": 0.12594380065316968,
+        "mean_acc_magnitude_g": 1.0224963776330125,
+        "std_acc_magnitude_g": 0.010608207185591235
+      },
+      {
+        "dataset": "uci_test",
+        "label": 4,
+        "activity": "STANDING",
+        "n_windows": 532,
+        "n_samples": 68096,
+        "mean_acc_x_g": 1.0029264266867037,
+        "mean_acc_y_g": -0.17086453011281968,
+        "mean_acc_z_g": 0.015726133147722976,
+        "mean_acc_magnitude_g": 1.033332509307417,
+        "std_acc_magnitude_g": 0.010333400108817782
+      },
+      {
+        "dataset": "uci_test",
+        "label": 5,
+        "activity": "LAYING",
+        "n_windows": 537,
+        "n_samples": 68736,
+        "mean_acc_x_g": 0.060638292659775085,
+        "mean_acc_y_g": 0.611076337392921,
+        "mean_acc_z_g": 0.48915500884136043,
+        "mean_acc_magnitude_g": 1.0067706965333734,
+        "std_acc_magnitude_g": 0.012037490824443811
+      }
+    ],
+    "overall_mean_acc_magnitude_g": 1.0334348662343988
+  },
+  "gate": {
+    "magnitude_min_g": 0.75,
+    "magnitude_max_g": 1.25,
+    "passed": true,
+    "mismatches": []
+  }
+}
