@@ -1,0 +1,23 @@
+{
+  "status": "post-hoc analysis after RealWorld predictions were seen",
+  "input": "har6/results/crossds/realworld/evaluation/per_subject_per_seed.csv",
+  "test": "paired two-sided Wilcoxon signed-rank test (scipy.stats.wilcoxon)",
+  "scipy_version": "1.17.1",
+  "zero_method": "wilcox",
+  "alternative": "two-sided",
+  "method": "auto",
+  "unit": "subject (n=15)",
+  "per_subject_aggregation": "For each subject, accuracy or macro-F1 was averaged across seeds 42-46, five architectures and both precisions within each family (10 model/precision seed-mean cells). The paired test compares the resulting raw_baseline and gravity subject means.",
+  "metrics": [
+    "accuracy",
+    "macro_f1"
+  ],
+  "datasets": [
+    "6class",
+    "5class_no_lying"
+  ],
+  "positions": [
+    "waist",
+    "thigh"
+  ]
+}

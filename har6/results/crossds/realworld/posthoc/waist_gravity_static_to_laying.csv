@@ -1,0 +1,11 @@
+position,family,dataset,model,precision,n_windows_sitting,n_windows_standing,sitting_to_laying_rate,standing_to_laying_rate
+waist,gravity,6class,dws_cnn,float32,6727.0,6609.0,0.9399732421584659,0.8072325616583447
+waist,gravity,6class,dws_cnn,int8,6727.0,6609.0,0.9111342351716961,0.7944620971402633
+waist,gravity,6class,res_se_cnn,float32,6727.0,6609.0,0.9086368366285119,0.7582085035557573
+waist,gravity,6class,res_se_cnn,int8,6727.0,6609.0,0.8827114612754571,0.7589347858980179
+waist,gravity,6class,cnn_gru,float32,6727.0,6609.0,0.909290917199346,0.7193826600090785
+waist,gravity,6class,cnn_gru,int8,6727.0,6609.0,0.8826222684703433,0.7068845513693449
+waist,gravity,6class,dilated_tcn,float32,6727.0,6609.0,0.7716961498439125,0.5754274474201846
+waist,gravity,6class,dilated_tcn,int8,6727.0,6609.0,0.7718150735840642,0.5846875472840066
+waist,gravity,6class,ms_dws_tcn,float32,6727.0,6609.0,0.822030622863089,0.7390830685428961
+waist,gravity,6class,ms_dws_tcn,int8,6727.0,6609.0,0.8288687379218077,0.7306400363141171

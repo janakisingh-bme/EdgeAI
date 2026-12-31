@@ -35,6 +35,16 @@ statistics branch. The Step 1 evidence is in
 the new device output is in
 [`device_results/limitations/seed42/`](device_results/limitations/seed42/).
 
+## Cross-dataset evaluation
+
+The six-channel HAR6 benchmark was also evaluated without retraining on
+MotionSense and RealWorld 2016. The frozen zero-shot results, post-hoc
+orientation and gravity analyses, paired subject-level tests, and limitations
+are in [`har6/results/crossds/REPORT.md`](har6/results/crossds/REPORT.md).
+Headline: on RealWorld waist (primary), raw-channel models reached 0.618
+6-class accuracy / 0.593 macro-F1 versus 0.534 / 0.494 for gravity models; at
+thigh gravity outperformed raw (0.403 / 0.310 vs 0.261 / 0.149).
+
 ## Dataset and input
 
 The training script expects the extracted UCI-HAR dataset at

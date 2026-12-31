@@ -355,6 +355,17 @@ The tables, per-seed CSVs and plots are generated, not hand-written:
 * `har6/results/plots/` — accuracy, macro F1, SITTING/STANDING F1, per-seed
   variability, confusion matrices and host latency against MACs.
 
+## Cross-dataset evaluation
+
+`har6/crossds/` evaluates the frozen HAR6 models without retraining on MotionSense and RealWorld 2016. The full narrative, table, figure, post-hoc Wilcoxon tests and limitations are in [`results/crossds/REPORT.md`](results/crossds/REPORT.md).
+
+- **MotionSense Phase 1 (zero-shot):** accuracy 0.043–0.177 and macro-F1 0.056–0.197 across the 20 model/variant/precision cells, with 43.78%–73.99% of windows predicted as `LAYING`.
+- **Orientation diagnostic (post-hoc):** the chosen rotation raises MotionSense accuracy to 0.215–0.374, but SITTING F1 remains 0.0056–0.0646.
+- **Phase 2 gravity-aligned (designed after seeing MotionSense):** MotionSense accuracy 0.164–0.207, UCI 5-class accuracy 0.889–0.936.
+- **RealWorld 2016 (frozen, one-shot; waist primary):** family means over 10 model/precision cells are 0.618 accuracy / 0.593 macro-F1 (6-class) for raw baseline versus 0.534 / 0.494 for gravity; at thigh gravity is higher (0.403 / 0.310 vs 0.261 / 0.149) and a post-hoc paired subject Wilcoxon confirms the reversal.
+
+Limitations: the median filter breaks strict rotation invariance; thigh changes both sensor position and orientation; and the LAYING explanation for static postures is supported but not proven causally.
+
 ## Install Python dependencies
 
 From the repository root, create an isolated environment and install the
